@@ -1,0 +1,5 @@
+{
+  "name": "@retro-board/infra",
+  "private": true,
+  "type": "module"
+}

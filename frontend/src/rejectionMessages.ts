@@ -1,0 +1,11 @@
+import type { RejectionReason } from '@retro-board/shared'
+
+/** The text shown to a participant when the server rejects their command. */
+export const rejectionMessages: Record<RejectionReason, string> = {
+  invalidCommand: 'The server did not understand the request.',
+  unknownTemplate: 'This template does not exist.',
+  unknownBoard: 'This board does not exist.',
+  notJoined: 'You are not on this board yet.',
+  unknownColumn: 'This column does not exist.',
+  busy: 'The board is busy. Try again.',
+}
