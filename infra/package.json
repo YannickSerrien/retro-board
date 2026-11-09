@@ -1,5 +1,17 @@
 {
   "name": "@retro-board/infra",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "bootstrap": "./scripts/bootstrap.sh",
+    "deploy": "./scripts/deploy.sh",
+    "smoke": "node scripts/smoke.ts",
+    "fmt:check": "terraform -chdir=terraform fmt -check -recursive",
+    "validate": "terraform -chdir=terraform init -backend=false -input=false && terraform -chdir=terraform validate",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@retro-board/shared": "*"
+  }
 }
