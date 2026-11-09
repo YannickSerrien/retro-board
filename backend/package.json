@@ -1,0 +1,19 @@
+{
+  "name": "@retro-board/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/local-server/main.ts",
+    "start:local": "node src/local-server/main.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@retro-board/shared": "*",
+    "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}
