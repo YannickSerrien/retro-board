@@ -95,6 +95,42 @@ main {
   min-width: 0;
 }
 
+.emoji-input {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.emoji-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.emoji-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #57606a;
+  border-radius: 4px;
+}
+
+.emoji-suggestions li {
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+
+.emoji-suggestions li[aria-selected='true'],
+.emoji-suggestions li:hover {
+  background: #ddf4ff;
+}
+
 .draft {
   display: flex;
   gap: 0.25rem;

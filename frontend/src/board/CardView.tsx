@@ -5,6 +5,7 @@ import {
   type CardColour,
 } from '@retro-board/shared'
 import { useState, type FormEvent } from 'react'
+import { EmojiInput } from './EmojiInput.tsx'
 import { replaceEmojiShortcodes } from './emojiShortcodes.ts'
 
 /** What a participant may do to a card. Each callback receives the ID of the card. */
@@ -100,11 +101,11 @@ function EditCardForm({
 
   return (
     <form className="edit-card" onSubmit={submit}>
-      <input
+      <EmojiInput
         aria-label="Card text"
         maxLength={limits.cardText}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={setText}
       />
       <div className="card-colours" role="group" aria-label="Card colour">
         {cardColours.map((colour) => (
