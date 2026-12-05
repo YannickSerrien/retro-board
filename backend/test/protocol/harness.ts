@@ -116,3 +116,33 @@ export function selfName(snapshot: Snapshot): string {
   if (!self) throw new Error('the snapshot does not list its own participant')
   return self.displayName
 }
+
+/** A team board with a facilitator and a participant on it. */
+export interface Meeting {
+  boardId: string
+  facilitator: TestClient
+  participant: TestClient
+  /** The board as the participant first saw it. */
+  snapshot: Snapshot
+  good: string
+}
+
+/** Opens a board with a facilitator and a participant who have both joined and read every message so far. */
+export async function openMeeting(
+  connect: () => Promise<TestClient>,
+): Promise<Meeting> {
+  const facilitator = await connect()
+  const participant = await connect()
+  const { boardId, facilitatorToken } =
+    await createTeamBoardWithToken(facilitator)
+  await joinAsFacilitator(facilitator, boardId, facilitatorToken)
+  const snapshot = await join(participant, boardId)
+  await facilitator.nextMessageOfType('event')
+  return {
+    boardId,
+    facilitator,
+    participant,
+    snapshot,
+    good: columnId(snapshot, 'Good'),
+  }
+}

@@ -3,6 +3,8 @@ import type { Participant } from './participant.ts'
 export interface Column {
   id: string
   title: string
+  /** Empty when the column has no description. */
+  description: string
 }
 
 export interface Card {

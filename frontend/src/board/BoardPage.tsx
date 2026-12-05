@@ -1,6 +1,8 @@
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
 import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
+import { moveColumnId } from './columnOrder.ts'
+import { ColumnControls } from './ColumnControls.tsx'
 import { ColumnView } from './ColumnView.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
@@ -8,8 +10,15 @@ import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
   const { boardId = '' } = useParams()
-  const { snapshot, rejection, connected, publishCard, renameSelf, setLocked } =
-    useBoard(boardId)
+  const {
+    snapshot,
+    rejection,
+    connected,
+    sendCommand,
+    publishCard,
+    renameSelf,
+    setLocked,
+  } = useBoard(boardId)
   const rejectionAlert = rejection && (
     <p role="alert">{rejectionMessages[rejection]}</p>
   )
@@ -37,7 +46,7 @@ export function BoardPage() {
       {rejectionAlert}
       <div className="board-body">
         <div className="columns">
-          {snapshot.columns.map((column) => (
+          {snapshot.columns.map((column, index) => (
             <ColumnView
               key={column.id}
               column={column}
@@ -46,6 +55,37 @@ export function BoardPage() {
               )}
               locked={snapshot.locked}
               onPublish={(text) => publishCard(column.id, text)}
+              facilitatorControls={
+                snapshot.isFacilitator && (
+                  <ColumnControls
+                    column={column}
+                    isFirst={index === 0}
+                    isLast={index === snapshot.columns.length - 1}
+                    locked={snapshot.locked}
+                    onEdit={(title, description) =>
+                      sendCommand({
+                        type: 'editColumn',
+                        columnId: column.id,
+                        title,
+                        description,
+                      })
+                    }
+                    onMove={(offset) =>
+                      sendCommand({
+                        type: 'reorderColumns',
+                        columnIds: moveColumnId(
+                          snapshot.columns.map(({ id }) => id),
+                          column.id,
+                          offset,
+                        ),
+                      })
+                    }
+                    onDelete={() =>
+                      sendCommand({ type: 'deleteColumn', columnId: column.id })
+                    }
+                  />
+                )
+              }
             />
           ))}
         </div>
@@ -53,8 +93,15 @@ export function BoardPage() {
           {snapshot.isFacilitator && (
             <FacilitatorPanel
               boardId={boardId}
+              title={snapshot.title}
               locked={snapshot.locked}
               onSetLocked={setLocked}
+              onRenameBoard={(title) =>
+                sendCommand({ type: 'renameBoard', title })
+              }
+              onAddColumn={(title, description) =>
+                sendCommand({ type: 'addColumn', title, description })
+              }
             />
           )}
           <ParticipantsPanel

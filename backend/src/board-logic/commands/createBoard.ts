@@ -20,11 +20,12 @@ export function createBoard(
       id: newId(),
       version: 1,
       facilitatorTokenHash: hashSecret(facilitatorToken),
-      title: template.title,
+      title: command.title ?? template.title,
       locked: false,
       columns: template.columns.map((column) => ({
         id: newId(),
         title: column.title,
+        description: column.description,
       })),
       cards: [],
       participants: [],
