@@ -22,7 +22,11 @@ async function saveDraft(page: Page, columnTitle: string, text: string) {
 test('a board is shared by link, shows cards live and can be locked', async ({
   browser,
 }) => {
-  const facilitator = await (await browser.newContext()).newPage()
+  const facilitator = await (
+    await browser.newContext({
+      permissions: ['clipboard-read', 'clipboard-write'],
+    })
+  ).newPage()
   const participant = await (await browser.newContext()).newPage()
   const coFacilitator = await (await browser.newContext()).newPage()
 
@@ -77,6 +81,17 @@ test('a board is shared by link, shows cards live and can be locked', async ({
   ).toBeDisabled()
   await expect(good.getByRole('button', { name: 'Publish all' })).toBeDisabled()
   await expect(cardsIn(participant, 'Good')).toHaveText(['Fast reviews'])
+
+  await expect(
+    participant.getByRole('button', { name: 'Copy as Markdown' }),
+  ).toHaveCount(0)
+  await facilitator.getByRole('button', { name: 'Copy as Markdown' }).click()
+  await expect(facilitator.getByText('Copied to the clipboard.')).toBeVisible()
+  const markdown = await facilitator.evaluate(() =>
+    navigator.clipboard.readText(),
+  )
+  expect(markdown).toContain('# Retrospective')
+  expect(markdown).toContain('## Good\n\n- Fast reviews\n')
 
   await coFacilitator.getByRole('button', { name: 'Unlock board' }).click()
 

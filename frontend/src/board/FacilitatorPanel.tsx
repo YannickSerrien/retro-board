@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { AddColumnForm } from './AddColumnForm.tsx'
 import { CopyableLink } from './CopyableLink.tsx'
+import { CopyMarkdownButton } from './CopyMarkdownButton.tsx'
 import {
   buildFacilitatorLink,
   buildParticipantLink,
@@ -15,9 +16,10 @@ interface FacilitatorPanelProps {
   onSetLocked: (locked: boolean) => void
   onRenameBoard: (title: string) => void
   onAddColumn: (title: string, description: string) => void
+  buildMarkdown: () => string
 }
 
-/** The controls only a facilitator sees: the two links to share, the board lock, the board title and new columns. */
+/** The controls only a facilitator sees: the two links to share, the board lock, the board title, new columns and the Markdown copy. */
 export function FacilitatorPanel({
   boardId,
   title,
@@ -25,6 +27,7 @@ export function FacilitatorPanel({
   onSetLocked,
   onRenameBoard,
   onAddColumn,
+  buildMarkdown,
 }: FacilitatorPanelProps) {
   const headingId = useId()
   const [facilitatorToken] = useState(() => readFacilitatorToken(boardId))
@@ -52,6 +55,7 @@ export function FacilitatorPanel({
         onRename={onRenameBoard}
       />
       <AddColumnForm locked={locked} onAdd={onAddColumn} />
+      <CopyMarkdownButton buildMarkdown={buildMarkdown} />
     </aside>
   )
 }
