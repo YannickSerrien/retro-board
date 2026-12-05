@@ -10,6 +10,7 @@ export type RejectionReason =
   | 'notJoined'
   | 'unknownColumn'
   | 'nameTaken'
+  | 'limitReached'
   | 'busy'
 
 export interface BoardCreatedMessage {

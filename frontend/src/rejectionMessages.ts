@@ -8,5 +8,6 @@ export const rejectionMessages: Record<RejectionReason, string> = {
   notJoined: 'You are not on this board yet.',
   unknownColumn: 'This column does not exist.',
   nameTaken: 'This name is already used on this board.',
+  limitReached: 'This board has reached one of its size limits.',
   busy: 'The board is busy. Try again.',
 }

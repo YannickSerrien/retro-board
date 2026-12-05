@@ -1,7 +1,7 @@
 import { isSameName } from '../displayNames.ts'
 import { accept, reject, type BoardCommandHandler } from '../commandResult.ts'
 
-/** Renames the participant to a name that no other participant on the board uses, ignoring case. */
+/** Renames the participant to a name that no other participant on the board uses, as isSameName compares them. */
 export const renameSelf: BoardCommandHandler<'renameSelf'> = (
   board,
   { displayName },
