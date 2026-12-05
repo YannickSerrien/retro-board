@@ -1,10 +1,11 @@
 import type {
+  Command,
+  EventMessage,
   RejectionReason,
   ServerMessage,
   Snapshot,
 } from '@retro-board/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BoardConnection } from '../boardConnection.ts'
 import { applyEvent } from './events/applyEvent.ts'
 import {
   moveFacilitatorTokenFromUrlToStorage,
@@ -14,35 +15,47 @@ import {
   readParticipantIdentity,
   saveParticipantIdentity,
 } from './participantIdentityStorage.ts'
+import { ReconnectingConnection } from './reconnectingConnection.ts'
+import { hasVersionGap } from './versionGap.ts'
 
 interface BoardView {
   snapshot: Snapshot | undefined
   rejection: RejectionReason | undefined
+  /** False while the socket is closed or still opening. */
+  connected: boolean
+  /** True from the moment the client sees a version gap until the next snapshot arrives. */
+  rejoinRequested: boolean
 }
 
-/** Joins a board and keeps its snapshot current with the events the server sends. */
+/**
+ * Joins a board and keeps its snapshot current with the events the server sends.
+ * After a disconnect it reconnects and joins again, and the new snapshot replaces the old one.
+ */
 export function useBoard(boardId: string) {
   const [view, setView] = useState<BoardView>(emptyView)
-  const connection = useRef<BoardConnection>(undefined)
+  const connection = useRef<ReconnectingConnection>(undefined)
 
   useEffect(() => {
     // the join below reads the token from storage, so the move must come first
     moveFacilitatorTokenFromUrlToStorage(boardId)
-    const current = new BoardConnection({
+    const current = new ReconnectingConnection({
+      onOpen: () => current.send(buildJoinCommand(boardId)),
+      onConnectedChange: (connected) =>
+        setView((view) => ({ ...view, connected })),
       onMessage: (message) => {
         rememberNewIdentity(boardId, message)
         setView((view) => applyServerMessage(view, message))
+        if (isUnknownBoardRejection(message)) current.close()
       },
-    })
-    current.send({
-      type: 'join',
-      boardId,
-      identity: readParticipantIdentity(boardId),
-      facilitatorToken: readFacilitatorToken(boardId),
     })
     connection.current = current
     return () => current.close()
   }, [boardId])
+
+  const { rejoinRequested } = view
+  useEffect(() => {
+    if (rejoinRequested) connection.current?.send(buildJoinCommand(boardId))
+  }, [boardId, rejoinRequested])
 
   const publishCard = useCallback((columnId: string, text: string) => {
     setView((view) => ({ ...view, rejection: undefined }))
@@ -59,7 +72,22 @@ export function useBoard(boardId: string) {
     connection.current?.send({ type: locked ? 'lockBoard' : 'unlockBoard' })
   }, [])
 
-  return { ...view, publishCard, renameSelf, setLocked }
+  const { snapshot, rejection, connected } = view
+  return { snapshot, rejection, connected, publishCard, renameSelf, setLocked }
+}
+
+function buildJoinCommand(boardId: string): Command {
+  return {
+    type: 'join',
+    boardId,
+    identity: readParticipantIdentity(boardId),
+    facilitatorToken: readFacilitatorToken(boardId),
+  }
+}
+
+/** The board expired or never existed, so another join cannot succeed. */
+function isUnknownBoardRejection(message: ServerMessage): boolean {
+  return message.type === 'rejected' && message.reason === 'unknownBoard'
 }
 
 function rememberNewIdentity(boardId: string, message: ServerMessage): void {
@@ -68,7 +96,12 @@ function rememberNewIdentity(boardId: string, message: ServerMessage): void {
   }
 }
 
-const emptyView: BoardView = { snapshot: undefined, rejection: undefined }
+const emptyView: BoardView = {
+  snapshot: undefined,
+  rejection: undefined,
+  connected: false,
+  rejoinRequested: false,
+}
 
 function applyServerMessage(
   view: BoardView,
@@ -76,14 +109,27 @@ function applyServerMessage(
 ): BoardView {
   switch (message.type) {
     case 'snapshot':
-      return { snapshot: message.snapshot, rejection: undefined }
+      return {
+        ...view,
+        snapshot: message.snapshot,
+        rejection: undefined,
+        rejoinRequested: false,
+      }
     case 'event':
-      return view.snapshot
-        ? { ...view, snapshot: applyEvent(view.snapshot, message) }
-        : view
+      return applyEventMessage(view, message)
     case 'rejected':
       return { ...view, rejection: message.reason }
     case 'boardCreated':
       return view
   }
+}
+
+/** Applies an event, or asks for a new snapshot when the event skips a version. The new snapshot holds what the skipped events changed. */
+function applyEventMessage(view: BoardView, message: EventMessage): BoardView {
+  const { snapshot } = view
+  if (!snapshot || view.rejoinRequested) return view
+  if (hasVersionGap(snapshot.version, message.version)) {
+    return { ...view, rejoinRequested: true }
+  }
+  return { ...view, snapshot: applyEvent(snapshot, message) }
 }

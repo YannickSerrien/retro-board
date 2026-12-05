@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
+import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
 import { ColumnView } from './ColumnView.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
@@ -7,11 +8,13 @@ import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
   const { boardId = '' } = useParams()
-  const { snapshot, rejection, publishCard, renameSelf, setLocked } =
+  const { snapshot, rejection, connected, publishCard, renameSelf, setLocked } =
     useBoard(boardId)
   const rejectionAlert = rejection && (
     <p role="alert">{rejectionMessages[rejection]}</p>
   )
+
+  if (rejection === 'unknownBoard') return <BoardNotFoundPage />
 
   if (!snapshot) {
     return <main>{rejectionAlert ?? <p>Loading board…</p>}</main>
@@ -20,6 +23,11 @@ export function BoardPage() {
   return (
     <main className="board-page">
       <h1>{snapshot.title}</h1>
+      {!connected && (
+        <p role="status" className="connection-indicator">
+          Disconnected. Trying to reconnect…
+        </p>
+      )}
       {snapshot.locked && (
         <p role="status" className="lock-indicator">
           This board is locked. Nothing can be changed until the facilitator

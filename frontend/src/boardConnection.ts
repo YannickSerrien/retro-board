@@ -1,12 +1,13 @@
 import {
-  decodeServerMessage,
   encodeCommand,
+  ServerMessageDecoder,
   type Command,
   type ServerMessage,
 } from '@retro-board/shared'
 
 export interface BoardConnectionHandlers {
   onMessage: (message: ServerMessage) => void
+  onOpen?: () => void
   onClose?: () => void
 }
 
@@ -15,13 +16,18 @@ export class BoardConnection {
   private readonly socket: WebSocket
   private readonly queued: string[] = []
 
-  constructor({ onMessage, onClose }: BoardConnectionHandlers) {
+  constructor({ onMessage, onOpen, onClose }: BoardConnectionHandlers) {
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const decoder = new ServerMessageDecoder()
     this.socket = new WebSocket(`${protocol}//${location.host}/ws`)
-    this.socket.addEventListener('open', () => this.sendQueued())
-    this.socket.addEventListener('message', (event) =>
-      onMessage(decodeServerMessage(String(event.data))),
-    )
+    this.socket.addEventListener('open', () => {
+      this.sendQueued()
+      onOpen?.()
+    })
+    this.socket.addEventListener('message', (event) => {
+      const message = decoder.decode(String(event.data))
+      if (message) onMessage(message)
+    })
     this.socket.addEventListener('close', () => onClose?.())
   }
 
