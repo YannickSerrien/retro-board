@@ -84,6 +84,20 @@ async function joinBoard(
   ).toHaveCount(0)
 }
 
+/** Opens the facilitator link in a new browser, and checks that it gives facilitator controls and drops the token from the URL. */
+async function joinAsCoFacilitator(
+  browser: Browser,
+  facilitatorLink: string,
+  participantLink: string,
+) {
+  const coFacilitator = await openBrowserPage(browser)
+  await coFacilitator.goto(facilitatorLink)
+  await expect(
+    coFacilitator.getByRole('button', { name: 'Lock board' }),
+  ).toBeVisible()
+  expect(coFacilitator.url()).toBe(participantLink)
+}
+
 /** Sets, starts and resets the timer, and checks that the participant follows it across a reload and the end of the countdown. */
 async function runTimer(facilitator: Page, participant: Page) {
   await expect(participant.getByRole('timer')).toHaveText('05:00')
@@ -241,6 +255,19 @@ async function lockBoard(facilitator: Page, participant: Page) {
   await expect(cardsIn(participant, 'Good')).toHaveCount(4)
 }
 
+/** Unlocks the board, and checks that the participant can publish the draft that the lock refused. */
+async function unlockBoard(facilitator: Page, participant: Page) {
+  await facilitator.getByRole('button', { name: 'Unlock board' }).click()
+
+  const good = participant.getByRole('region', { name: 'Good' })
+  const publishTooLate = good.getByRole('button', {
+    name: 'Publish draft: Too late',
+  })
+  await expect(publishTooLate).toBeEnabled()
+  await publishTooLate.click()
+  await expect(cardsIn(facilitator, 'Good')).toHaveCount(5)
+}
+
 /** Copies the board as Markdown, and checks that it holds the published cards and no draft. */
 async function checkCopiedMarkdown(facilitator: Page, participant: Page) {
   await expect(
@@ -254,11 +281,10 @@ async function checkCopiedMarkdown(facilitator: Page, participant: Page) {
   )
   expect(markdown).toContain('# Sprint 42')
   expect(markdown).toContain(
-    '## Good\n\n- Second\n- First\n- Third\n- Fast reviews\n',
+    '## Good\n\n- Second\n- First\n- Third\n- Fast reviews\n- Too late\n',
   )
   expect(markdown).toContain('## Kudos\n\n- Ship it :rocket: <b>bold</b>\n')
   expect(markdown).not.toContain('Other column')
-  expect(markdown).not.toContain('Too late')
 }
 
 test('a team shares a board, publishes cards, locks the board and copies the result', async ({
@@ -271,6 +297,11 @@ test('a team shares a board, publishes cards, locks the board and copies the res
 
   const participantLink = await createTeamBoard(facilitator, 'Sprint 42')
   await joinBoard(participant, participantLink, 'Sprint 42')
+  await joinAsCoFacilitator(
+    browser,
+    await facilitator.getByLabel('Facilitator link').inputValue(),
+    participantLink,
+  )
   await runTimer(facilitator, participant)
 
   await checkTextOverTheLimitIsRefused(participant)
@@ -281,5 +312,6 @@ test('a team shares a board, publishes cards, locks the board and copies the res
   await manageColumns(facilitator)
 
   await lockBoard(facilitator, participant)
+  await unlockBoard(facilitator, participant)
   await checkCopiedMarkdown(facilitator, participant)
 })
