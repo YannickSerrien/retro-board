@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import {
-  decodeServerMessage,
   encodeCommand,
+  ServerMessageDecoder,
   teamTemplate,
   type Command,
   type ServerMessage,
@@ -138,9 +138,12 @@ function messageQueue(socket: WebSocket): {
   ) => Promise<Extract<ServerMessage, { type: T }>>
 } {
   const received: ServerMessage[] = []
+  const decoder = new ServerMessageDecoder()
   let notify: (() => void) | undefined
   socket.addEventListener('message', (event) => {
-    received.push(decodeServerMessage(String(event.data)))
+    const message = decoder.decode(String(event.data))
+    if (!message) return
+    received.push(message)
     notify?.()
   })
 

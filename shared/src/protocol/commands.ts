@@ -3,6 +3,7 @@ import type { OfType } from './ofType.ts'
 import { createBoardCommand } from './commands/createBoard.ts'
 import { joinCommand } from './commands/join.ts'
 import { lockBoardCommand } from './commands/lockBoard.ts'
+import { pingCommand } from './commands/ping.ts'
 import { publishCardCommand } from './commands/publishCard.ts'
 import { renameSelfCommand } from './commands/renameSelf.ts'
 import { unlockBoardCommand } from './commands/unlockBoard.ts'
@@ -15,6 +16,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   renameSelfCommand,
   lockBoardCommand,
   unlockBoardCommand,
+  pingCommand,
 ])
 
 export type Command = z.infer<typeof commandSchema>

@@ -10,6 +10,7 @@ import {
 } from './commandResult.ts'
 import { createBoard } from './commands/createBoard.ts'
 import { join } from './commands/join.ts'
+import { ping } from './commands/ping.ts'
 import { publishCard } from './commands/publishCard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
 import { lockBoard, unlockBoard } from './commands/setLock.ts'
@@ -22,6 +23,7 @@ const boardCommandHandlers: {
   renameSelf,
   lockBoard,
   unlockBoard,
+  ping,
 }
 
 /**
@@ -33,6 +35,7 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   renameSelf: false,
   lockBoard: false,
   unlockBoard: false,
+  ping: false,
 }
 
 /**

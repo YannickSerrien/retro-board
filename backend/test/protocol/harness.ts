@@ -5,6 +5,7 @@ import {
   type SnapshotMessage,
 } from '@retro-board/shared'
 import { afterEach, beforeEach } from 'vitest'
+import type { BoardStore } from '../../src/board-store/boardStore.ts'
 import { InMemoryBoardStore } from '../../src/board-store/inMemoryBoardStore.ts'
 import {
   startLocalServer,
@@ -12,18 +13,25 @@ import {
 } from '../../src/local-server/localServer.ts'
 import { TestClient } from './testClient.ts'
 
+export interface ProtocolServerOptions {
+  /** Wraps the empty in-memory store that each test starts with. */
+  wrapStore?: (store: BoardStore) => BoardStore
+}
+
 /**
  * Starts a local server with an empty in-memory store before each test of the calling file.
  * After each test it closes the server and every client that connect() opened.
  */
-export function useProtocolServer(): { connect: () => Promise<TestClient> } {
+export function useProtocolServer({
+  wrapStore = (store) => store,
+}: ProtocolServerOptions = {}): { connect: () => Promise<TestClient> } {
   let server: LocalServer
   const clients: TestClient[] = []
 
   beforeEach(async () => {
     server = await startLocalServer({
       port: 0,
-      store: new InMemoryBoardStore(),
+      store: wrapStore(new InMemoryBoardStore()),
     })
   })
 
@@ -75,6 +83,16 @@ export function joinBoard(
 ): Promise<SnapshotMessage> {
   client.send({ type: 'join', boardId, identity })
   return client.nextMessageOfType('snapshot')
+}
+
+/** Reads messages until a snapshot arrives and returns it. The events that came before it are dropped. */
+export async function skipToSnapshot(
+  client: TestClient,
+): Promise<SnapshotMessage> {
+  for (;;) {
+    const message = await client.nextMessage()
+    if (message.type === 'snapshot') return message
+  }
 }
 
 export async function join(
