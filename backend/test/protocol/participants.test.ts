@@ -1,3 +1,4 @@
+import { limits, type Snapshot } from '@retro-board/shared'
 import { describe, expect, test } from 'vitest'
 import type { TestClient } from './testClient.ts'
 import {
@@ -9,6 +10,19 @@ import {
 } from './harness.ts'
 
 const { connect } = useProtocolServer()
+
+/** Joins the board the given number of times without an identity, so that each join adds a participant. */
+async function joinAsNewParticipants(
+  client: TestClient,
+  boardId: string,
+  count: number,
+): Promise<Snapshot[]> {
+  const snapshots: Snapshot[] = []
+  for (let joined = 0; joined < count; joined++) {
+    snapshots.push(await join(client, boardId))
+  }
+  return snapshots
+}
 
 describe('joining without a participant identity', () => {
   test('the participant gets an identity and a funny name', async () => {
@@ -67,16 +81,17 @@ describe('display names', () => {
   test('every new participant gets a name that is unique on the board', async () => {
     const client = await connect()
     const boardId = await createTeamBoard(client)
-    const pairsOfAdjectiveAndAnimal = 900
-    const joins = pairsOfAdjectiveAndAnimal + 100
 
-    const names: string[] = []
-    for (let count = 0; count < joins; count++) {
-      names.push(selfName(await join(client, boardId)))
-    }
+    const snapshots = await joinAsNewParticipants(
+      client,
+      boardId,
+      limits.participantsPerBoard,
+    )
 
-    const lowerCaseNames = names.map((name) => name.toLowerCase())
-    expect(new Set(lowerCaseNames).size).toBe(joins)
+    const lowerCaseNames = snapshots.map((snapshot) =>
+      selfName(snapshot).toLowerCase(),
+    )
+    expect(new Set(lowerCaseNames).size).toBe(limits.participantsPerBoard)
   })
 
   test('a rename reaches every client on the board', async () => {
@@ -135,6 +150,31 @@ describe('renaming', () => {
       reason: 'nameTaken',
     })
   })
+
+  test.each([
+    ['extra whitespace', 'Sam  Lee'],
+    ['a zero-width space', 'Sam\u200B Lee'],
+    ['full-width letters', 'Ｓａｍ Ｌｅｅ'],
+  ])(
+    'a used name that differs only in %s is rejected',
+    async (_difference, displayName) => {
+      const renamer = await connect()
+      const other = await connect()
+      const boardId = await createTeamBoard(renamer)
+      await joinBoard(renamer, boardId)
+      await joinBoard(other, boardId)
+      await renamer.nextMessageOfType('event')
+      other.send({ type: 'renameSelf', displayName: 'Sam Lee' })
+      await renamer.nextMessageOfType('event')
+
+      renamer.send({ type: 'renameSelf', displayName })
+
+      expect(await renamer.nextMessage()).toEqual({
+        type: 'rejected',
+        reason: 'nameTaken',
+      })
+    },
+  )
 
   test('a name used by a participant who left is rejected', async () => {
     const renamer = await connect()
@@ -290,6 +330,37 @@ describe('presence', () => {
     expect(await observer.nextMessage()).toMatchObject({
       event: { type: 'participantRenamed' },
     })
+  })
+})
+
+describe('participant limit', () => {
+  test('a new participant on a full board is rejected', async () => {
+    const client = await connect()
+    const boardId = await createTeamBoard(client)
+    await joinAsNewParticipants(client, boardId, limits.participantsPerBoard)
+
+    client.send({ type: 'join', boardId })
+
+    expect(await client.nextMessage()).toEqual({
+      type: 'rejected',
+      reason: 'limitReached',
+    })
+  })
+
+  test('a returning participant can join a full board', async () => {
+    const owner = await connect()
+    const filler = await connect()
+    const boardId = await createTeamBoard(owner)
+    const { newIdentity } = await joinBoard(owner, boardId)
+    await joinAsNewParticipants(
+      filler,
+      boardId,
+      limits.participantsPerBoard - 1,
+    )
+
+    const reply = await joinBoard(await connect(), boardId, newIdentity)
+
+    expect(reply.snapshot.selfParticipantId).toBe(newIdentity?.participantId)
   })
 })
 

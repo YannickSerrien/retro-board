@@ -64,26 +64,41 @@ const animals = [
   'Zebra',
 ]
 
-/** Returns an "Adjective Animal" name that differs from every taken name, ignoring case. A board that has used every pair gets a number after the name. */
+/**
+ * Returns an "Adjective Animal" name that is not the same as any taken name, as isSameName compares them.
+ * There are more pairs than participants on a board, so a free pair always exists.
+ */
 export function pickFunnyName(
   takenNames: string[],
   random: () => number,
 ): string {
-  const isFree = toIsFree(takenNames)
-  const freeNames = allFunnyNames().filter(isFree)
-  if (freeNames.length > 0) return pickFrom(freeNames, random)
-  return pickNumberedName(pickFrom(allFunnyNames(), random), isFree)
+  const freeNames = allFunnyNames().filter(toIsFree(takenNames))
+  return pickFrom(freeNames, random)
 }
 
-/** Returns true when two display names are the same, ignoring case. */
+/** Returns true when two display names look the same: see toComparableName for what the comparison ignores. */
 export function isSameName(first: string, second: string): boolean {
-  return first.toLowerCase() === second.toLowerCase()
+  return toComparableName(first) === toComparableName(second)
 }
 
-/** Returns a check that is true for names that no taken name equals, ignoring case. */
+/** Returns a check that is true for names that are not the same as any taken name, as isSameName compares them. */
 function toIsFree(takenNames: string[]): (name: string) => boolean {
-  const taken = new Set(takenNames.map((name) => name.toLowerCase()))
-  return (name) => !taken.has(name.toLowerCase())
+  const taken = new Set(takenNames.map(toComparableName))
+  return (name) => !taken.has(toComparableName(name))
+}
+
+/**
+ * Returns the form of a display name that uniqueness checks compare.
+ * It applies NFKC normalisation, removes invisible format characters such as zero-width spaces,
+ * turns each run of whitespace into one space, trims, and converts to lower case.
+ */
+function toComparableName(name: string): string {
+  return name
+    .normalize('NFKC')
+    .replace(/\p{Cf}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
 }
 
 /** Returns every adjective and animal pair as a name. */
@@ -91,17 +106,6 @@ function allFunnyNames(): string[] {
   return adjectives.flatMap((adjective) =>
     animals.map((animal) => `${adjective} ${animal}`),
   )
-}
-
-/** Returns the base name followed by the lowest number, from 2, that makes it free. */
-function pickNumberedName(
-  base: string,
-  isFree: (name: string) => boolean,
-): string {
-  for (let number = 2; ; number++) {
-    const name = `${base} ${number}`
-    if (isFree(name)) return name
-  }
 }
 
 /** Returns one item, chosen by a random number from 0 up to, but not including, 1. */

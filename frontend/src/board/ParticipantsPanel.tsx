@@ -21,7 +21,7 @@ export function ParticipantsPanel({
     <aside className="participants" aria-labelledby={headingId}>
       <h2 id={headingId}>Participants ({participants.length})</h2>
       <ul>
-        {participants.map((participant) => (
+        {sortByDisplayName(participants).map((participant) => (
           <li key={participant.id}>
             {participant.displayName}
             {participant.id === selfParticipantId && ' (you)'}
@@ -36,6 +36,13 @@ export function ParticipantsPanel({
         />
       )}
     </aside>
+  )
+}
+
+/** Returns a sorted copy, so that the panel order does not depend on the order in which a client saw the joins. */
+function sortByDisplayName(participants: Participant[]): Participant[] {
+  return participants.toSorted((first, second) =>
+    first.displayName.localeCompare(second.displayName),
   )
 }
 

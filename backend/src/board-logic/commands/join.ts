@@ -1,9 +1,14 @@
-import type { CommandOfType, ParticipantIdentity } from '@retro-board/shared'
+import {
+  limits,
+  type CommandOfType,
+  type ParticipantIdentity,
+} from '@retro-board/shared'
 import type { BoardState, StoredParticipant } from '../boardState.ts'
 import { pickFunnyName } from '../displayNames.ts'
 import { hashSecret } from '../participantSecret.ts'
 import {
   acceptJoin,
+  reject,
   type CommandContext,
   type CommandResult,
 } from '../commandResult.ts'
@@ -37,11 +42,18 @@ function findReturningParticipant(
     : undefined
 }
 
-/** Adds a participant with a unique funny name, and a new ID and secret that only the joining client receives. */
+/**
+ * Adds a participant with a unique funny name, and a new ID and secret that only the joining client receives.
+ * Rejects the join when the board already holds the maximum number of participants.
+ */
 function admitNewParticipant(
   board: BoardState,
   { newId, random }: CommandContext,
 ): CommandResult {
+  if (board.participants.length >= limits.participantsPerBoard) {
+    return reject('limitReached')
+  }
+
   const newIdentity = { participantId: newId(), participantSecret: newId() }
   const participant: StoredParticipant = {
     id: newIdentity.participantId,

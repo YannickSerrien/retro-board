@@ -10,4 +10,5 @@ export const limits = {
   boardTitle: 100,
   displayName: 40,
   actionPointOwner: 40,
+  participantsPerBoard: 100,
 } as const
