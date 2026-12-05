@@ -13,8 +13,9 @@ describe('publishing a card', () => {
     const author = await connect()
     const reader = await connect()
     const boardId = await createTeamBoard(author)
-    const snapshot = await join(author, boardId)
-    await join(reader, boardId)
+    await join(author, boardId)
+    const snapshot = await join(reader, boardId)
+    await author.nextMessageOfType('event')
     const good = columnId(snapshot, 'Good')
 
     author.send({ type: 'publishCard', columnId: good, text: 'Fast reviews' })
@@ -63,6 +64,7 @@ describe('publishing a card', () => {
     const boardId = await createTeamBoard(author)
     const good = columnId(await join(author, boardId), 'Good')
     await join(reader, boardId)
+    await author.nextMessageOfType('event')
 
     author.send({
       type: 'publishCard',

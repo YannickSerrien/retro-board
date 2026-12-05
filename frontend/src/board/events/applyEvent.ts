@@ -5,11 +5,17 @@ import type {
   Snapshot,
 } from '@retro-board/shared'
 import { cardPublished } from './cardPublished.ts'
+import { participantJoined } from './participantJoined.ts'
+import { participantLeft } from './participantLeft.ts'
+import { participantRenamed } from './participantRenamed.ts'
 import type { EventReducer } from './eventReducer.ts'
 
 /** Register the reducer for every new event here. */
 const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   cardPublished,
+  participantJoined,
+  participantLeft,
+  participantRenamed,
 }
 
 /** Applies an event message to a snapshot and moves it to the message's board version. */
@@ -18,7 +24,7 @@ export function applyEvent(
   message: EventMessage,
 ): Snapshot {
   const next = reduce(message.event.type, snapshot, message.event)
-  return { ...next, version: message.version }
+  return { ...next, version: Math.max(snapshot.version, message.version) }
 }
 
 function reduce<T extends BoardEventType>(

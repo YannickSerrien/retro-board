@@ -1,4 +1,5 @@
 export * from './limits.ts'
+export * from './participant.ts'
 export * from './snapshot.ts'
 export * from './templates.ts'
 export * from './protocol/codec.ts'

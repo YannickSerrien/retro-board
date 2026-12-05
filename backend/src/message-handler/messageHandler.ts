@@ -10,8 +10,8 @@ import {
 import { applyCommand } from '../board-logic/applyCommand.ts'
 import type { BoardState } from '../board-logic/boardState.ts'
 import { reject, type CommandResult } from '../board-logic/commandResult.ts'
-import { toSnapshot } from '../board-logic/snapshot.ts'
-import type { BoardStore } from '../board-store/boardStore.ts'
+import { toPublicParticipant, toSnapshot } from '../board-logic/snapshot.ts'
+import type { BoardStore, Connection } from '../board-store/boardStore.ts'
 import { newId } from '../ids.ts'
 import type { Transport } from './transport.ts'
 
@@ -64,7 +64,9 @@ export class MessageHandler {
   }
 
   async handleDisconnect(connectionId: string): Promise<void> {
+    const connection = await this.store.loadConnection(connectionId)
     await this.store.deleteConnection(connectionId)
+    if (connection) await this.announceDeparture(connection)
   }
 
   private dispatch(connectionId: string, command: Command): Promise<Outcome> {
@@ -96,24 +98,89 @@ export class MessageHandler {
     connectionId: string,
     command: CommandOfType<'join'>,
   ): Promise<Outcome> {
-    const participantId = newId()
     const board = await this.store.loadBoard(command.boardId)
-    const result = await this.applyAndSave(board, command, participantId)
+    const result = await this.applyAndSave(board, command, undefined)
     if (!result.accepted) {
       return this.sendRejection(connectionId, result.reason, command.boardId)
     }
+    const { joined } = result
+    if (!joined) throw new Error('an accepted join did not name who joined')
 
     await this.store.saveConnection({
       connectionId,
       boardId: result.board.id,
-      participantId,
+      participantId: joined.participantId,
     })
+    const present = await this.listOtherConnections(
+      connectionId,
+      result.board.id,
+    )
     await this.send(connectionId, {
       type: 'snapshot',
-      snapshot: toSnapshot(result.board),
+      snapshot: toSnapshot(result.board, {
+        viewerId: joined.participantId,
+        presentParticipantIds: new Set([
+          joined.participantId,
+          ...present.map((connection) => connection.participantId),
+        ]),
+      }),
+      newIdentity: joined.newIdentity,
     })
-    await this.broadcast(result.board, result.events)
+    await this.announceArrival(result.board, joined.participantId, present)
     return { boardId: result.board.id }
+  }
+
+  /** Tells the connections already on the board about a participant who had no open connection before. */
+  private async announceArrival(
+    board: BoardState,
+    participantId: string,
+    present: Connection[],
+  ): Promise<void> {
+    if (
+      present.some((connection) => connection.participantId === participantId)
+    )
+      return
+    const participant = board.participants.find(
+      ({ id }) => id === participantId,
+    )
+    if (!participant)
+      throw new Error('a joined participant is not on the board')
+
+    await this.sendEvents(present, board.version, [
+      {
+        type: 'participantJoined',
+        participant: toPublicParticipant(participant),
+      },
+    ])
+  }
+
+  /** Tells the remaining connections that a participant has no open connection left. */
+  private async announceDeparture({
+    boardId,
+    participantId,
+  }: Connection): Promise<void> {
+    const remaining = await this.store.listConnections(boardId)
+    if (
+      remaining.some((connection) => connection.participantId === participantId)
+    )
+      return
+    const board = await this.store.loadBoard(boardId)
+    if (!board) return
+
+    await this.sendEvents(remaining, board.version, [
+      { type: 'participantLeft', participantId },
+    ])
+  }
+
+  /** Lists the open connections on the board, except the given one. */
+  private async listOtherConnections(
+    connectionId: string,
+    boardId: string,
+  ): Promise<Connection[]> {
+    const connections = await this.store.listConnections(boardId)
+    return connections.filter(
+      (connection) => connection.connectionId !== connectionId,
+    )
   }
 
   private async applyToJoinedBoard(
@@ -148,6 +215,7 @@ export class MessageHandler {
       participantId,
       now: Date.now(),
       newId,
+      random: Math.random,
     })
     if (!result.accepted || result.board === board) return result
 
@@ -162,9 +230,18 @@ export class MessageHandler {
     if (events.length === 0) return
 
     const connections = await this.store.listConnections(board.id)
+    await this.sendEvents(connections, board.version, events)
+  }
+
+  /** Sends the events to the given connections, each wrapped with the board version. */
+  private async sendEvents(
+    connections: Connection[],
+    version: number,
+    events: BoardEvent[],
+  ): Promise<void> {
     const messages = events.map((event): ServerMessage => ({
       type: 'event',
-      version: board.version,
+      version,
       event,
     }))
     await Promise.all(

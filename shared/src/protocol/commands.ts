@@ -3,12 +3,14 @@ import type { OfType } from './ofType.ts'
 import { createBoardCommand } from './commands/createBoard.ts'
 import { joinCommand } from './commands/join.ts'
 import { publishCardCommand } from './commands/publishCard.ts'
+import { renameSelfCommand } from './commands/renameSelf.ts'
 
 /** Validates any message a client sends. Register every new command schema here. */
 export const commandSchema = z.discriminatedUnion('type', [
   createBoardCommand,
   joinCommand,
   publishCardCommand,
+  renameSelfCommand,
 ])
 
 export type Command = z.infer<typeof commandSchema>

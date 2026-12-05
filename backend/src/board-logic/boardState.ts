@@ -7,6 +7,13 @@ export interface StoredCard {
   text: string
 }
 
+/** A participant as stored. The secret hash must never reach a client. */
+export interface StoredParticipant {
+  id: string
+  displayName: string
+  secretHash: string
+}
+
 /** The full stored state of one board, including data that no participant may see. */
 export interface BoardState {
   id: string
@@ -14,4 +21,5 @@ export interface BoardState {
   title: string
   columns: Column[]
   cards: StoredCard[]
+  participants: StoredParticipant[]
 }

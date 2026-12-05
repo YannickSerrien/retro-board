@@ -1,4 +1,9 @@
-import { teamTemplate, type Snapshot } from '@retro-board/shared'
+import {
+  teamTemplate,
+  type ParticipantIdentity,
+  type Snapshot,
+  type SnapshotMessage,
+} from '@retro-board/shared'
 import { afterEach, beforeEach } from 'vitest'
 import { InMemoryBoardStore } from '../../src/board-store/inMemoryBoardStore.ts'
 import {
@@ -43,17 +48,34 @@ export async function createTeamBoard(client: TestClient): Promise<string> {
   return created.boardId
 }
 
+/** Joins a board, optionally presenting a participant identity, and returns the whole join reply. */
+export function joinBoard(
+  client: TestClient,
+  boardId: string,
+  identity?: ParticipantIdentity,
+): Promise<SnapshotMessage> {
+  client.send({ type: 'join', boardId, identity })
+  return client.nextMessageOfType('snapshot')
+}
+
 export async function join(
   client: TestClient,
   boardId: string,
 ): Promise<Snapshot> {
-  client.send({ type: 'join', boardId })
-  const joined = await client.nextMessageOfType('snapshot')
-  return joined.snapshot
+  return (await joinBoard(client, boardId)).snapshot
 }
 
 export function columnId(snapshot: Snapshot, title: string): string {
   const column = snapshot.columns.find((column) => column.title === title)
   if (!column) throw new Error(`the board has no column titled ${title}`)
   return column.id
+}
+
+/** The display name of the participant who receives the snapshot. */
+export function selfName(snapshot: Snapshot): string {
+  const self = snapshot.participants.find(
+    (participant) => participant.id === snapshot.selfParticipantId,
+  )
+  if (!self) throw new Error('the snapshot does not list its own participant')
+  return self.displayName
 }
