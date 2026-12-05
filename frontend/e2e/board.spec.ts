@@ -51,6 +51,10 @@ async function pickTeamTemplate(facilitator: Page) {
 /** Creates a board from the team template under a new title, and returns its participant link. */
 async function createTeamBoard(facilitator: Page, title: string) {
   await facilitator.goto('/')
+  await expect(facilitator.getByLabel('Retrospective')).toBeChecked()
+  await expect(facilitator.getByLabel('Board title')).toHaveValue(
+    'Retrospective',
+  )
   await pickTeamTemplate(facilitator)
   await expect(facilitator.getByLabel('Anonymous mode')).toBeChecked()
   await facilitator.getByLabel('Board title').fill(title)
@@ -70,6 +74,7 @@ async function createTeamBoard(facilitator: Page, title: string) {
   return facilitator.getByLabel('Participant link').inputValue()
 }
 
+/** Opens the participant link in a browser, and checks that the board shows without facilitator controls. */
 async function joinBoard(
   participant: Page,
   participantLink: string,
@@ -140,6 +145,7 @@ async function saveParticipantDrafts(participant: Page, facilitator: Page) {
   await expect(cardsIn(facilitator, 'Good')).toHaveCount(0)
 }
 
+/** Saves a text of 281 characters, and checks that the board refuses it with a message and keeps no draft. */
 async function checkTextOverTheLimitIsRefused(participant: Page) {
   await saveDraft(participant, 'Good', 'a'.repeat(281))
   await expect(participant.getByRole('alert')).toContainText('280 characters')
@@ -178,6 +184,7 @@ async function publishParticipantCards(participant: Page, facilitator: Page) {
   await expect(cardsIn(facilitator, 'Bad')).toHaveCount(0)
 }
 
+/** Publishes a card as the facilitator, and checks that both browsers show it after the cards of the participant. */
 async function publishFacilitatorCard(facilitator: Page, participant: Page) {
   await saveDraft(facilitator, 'Good', 'Fast reviews')
   await facilitator
@@ -281,10 +288,11 @@ async function checkCopiedMarkdown(facilitator: Page, participant: Page) {
   )
   expect(markdown).toContain('# Sprint 42')
   expect(markdown).toContain(
-    '## Good\n\n- Second\n- First\n- Third\n- Fast reviews\n- Too late\n',
+    '## Good\n\n- Second\n- First\n- Third\n- Fast reviews\n',
   )
   expect(markdown).toContain('## Kudos\n\n- Ship it :rocket: <b>bold</b>\n')
   expect(markdown).not.toContain('Other column')
+  expect(markdown).not.toContain('Too late')
 }
 
 test('a team shares a board, publishes cards, locks the board and copies the result', async ({
@@ -302,7 +310,6 @@ test('a team shares a board, publishes cards, locks the board and copies the res
     await facilitator.getByLabel('Facilitator link').inputValue(),
     participantLink,
   )
-  await runTimer(facilitator, participant)
 
   await checkTextOverTheLimitIsRefused(participant)
   await saveParticipantDrafts(participant, facilitator)
@@ -312,6 +319,8 @@ test('a team shares a board, publishes cards, locks the board and copies the res
   await manageColumns(facilitator)
 
   await lockBoard(facilitator, participant)
-  await unlockBoard(facilitator, participant)
   await checkCopiedMarkdown(facilitator, participant)
+  await unlockBoard(facilitator, participant)
+
+  await runTimer(facilitator, participant)
 })
