@@ -237,3 +237,35 @@ main {
   flex-direction: row;
   align-items: center;
 }
+
+.action-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.action-points section {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.action-points ul {
+  margin: 0 0 0.5rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+.action-points li {
+  margin-bottom: 0.5rem;
+}
+
+.action-points p {
+  margin: 0;
+}
+
+.action-point-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}

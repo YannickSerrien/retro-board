@@ -4,6 +4,7 @@ import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
 import { moveColumnId } from './columnOrder.ts'
 import { ColumnControls } from './ColumnControls.tsx'
 import { ColumnView } from './ColumnView.tsx'
+import { ActionPointsPanel } from './ActionPointsPanel.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
 import { TimerPanel } from './TimerPanel.tsx'
@@ -115,6 +116,22 @@ export function BoardPage() {
             }
             onStart={() => sendCommand({ type: 'startTimer' })}
             onReset={() => sendCommand({ type: 'resetTimer' })}
+          />
+          <ActionPointsPanel
+            actionPoints={snapshot.actionPoints}
+            presentNames={snapshot.participants.map(
+              ({ displayName }) => displayName,
+            )}
+            locked={snapshot.locked}
+            onAdd={(fields) =>
+              sendCommand({ type: 'addActionPoint', ...fields })
+            }
+            onEdit={(actionPointId, fields) =>
+              sendCommand({ type: 'editActionPoint', actionPointId, ...fields })
+            }
+            onDelete={(actionPointId) =>
+              sendCommand({ type: 'deleteActionPoint', actionPointId })
+            }
           />
           <ParticipantsPanel
             participants={snapshot.participants}

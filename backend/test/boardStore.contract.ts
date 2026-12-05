@@ -25,6 +25,7 @@ function board(version: number, title = 'Retrospective'): BoardState {
     timer: { durationMs: 300_000 },
     columns: [],
     cards: [],
+    actionPoints: [],
     participants: [],
   }
 }

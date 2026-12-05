@@ -8,9 +8,12 @@ import {
   type BoardCommandType,
   type CommandResult,
 } from './commandResult.ts'
+import { addActionPoint } from './commands/addActionPoint.ts'
 import { addColumn } from './commands/addColumn.ts'
 import { createBoard } from './commands/createBoard.ts'
+import { deleteActionPoint } from './commands/deleteActionPoint.ts'
 import { deleteColumn } from './commands/deleteColumn.ts'
+import { editActionPoint } from './commands/editActionPoint.ts'
 import { editColumn } from './commands/editColumn.ts'
 import { join } from './commands/join.ts'
 import { ping } from './commands/ping.ts'
@@ -29,6 +32,9 @@ const boardCommandHandlers: {
   renameSelf,
   lockBoard,
   unlockBoard,
+  addActionPoint,
+  editActionPoint,
+  deleteActionPoint,
   ping,
   addColumn,
   editColumn,
@@ -49,6 +55,9 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   renameSelf: false,
   lockBoard: false,
   unlockBoard: false,
+  addActionPoint: true,
+  editActionPoint: true,
+  deleteActionPoint: true,
   ping: false,
   addColumn: true,
   editColumn: true,

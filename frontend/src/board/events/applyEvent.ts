@@ -4,6 +4,9 @@ import type {
   EventMessage,
   Snapshot,
 } from '@retro-board/shared'
+import { actionPointAdded } from './actionPointAdded.ts'
+import { actionPointDeleted } from './actionPointDeleted.ts'
+import { actionPointEdited } from './actionPointEdited.ts'
 import { boardRenamed } from './boardRenamed.ts'
 import { cardPublished } from './cardPublished.ts'
 import { columnAdded } from './columnAdded.ts'
@@ -29,6 +32,9 @@ const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   participantJoined,
   participantLeft,
   participantRenamed,
+  actionPointAdded,
+  actionPointEdited,
+  actionPointDeleted,
   timerChanged,
 }
 

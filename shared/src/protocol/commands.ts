@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import type { OfType } from './ofType.ts'
+import { addActionPointCommand } from './commands/addActionPoint.ts'
 import { addColumnCommand } from './commands/addColumn.ts'
 import { createBoardCommand } from './commands/createBoard.ts'
+import { deleteActionPointCommand } from './commands/deleteActionPoint.ts'
 import { deleteColumnCommand } from './commands/deleteColumn.ts'
+import { editActionPointCommand } from './commands/editActionPoint.ts'
 import { editColumnCommand } from './commands/editColumn.ts'
 import { joinCommand } from './commands/join.ts'
 import { lockBoardCommand } from './commands/lockBoard.ts'
@@ -24,6 +27,9 @@ export const commandSchema = z.discriminatedUnion('type', [
   renameSelfCommand,
   lockBoardCommand,
   unlockBoardCommand,
+  addActionPointCommand,
+  editActionPointCommand,
+  deleteActionPointCommand,
   pingCommand,
   addColumnCommand,
   editColumnCommand,

@@ -1,4 +1,4 @@
-import type { Column, TimerState } from '@retro-board/shared'
+import type { ActionPoint, Column, TimerState } from '@retro-board/shared'
 
 /** A published card as stored. It may hold data that participants must not see. */
 export interface StoredCard {
@@ -28,5 +28,7 @@ export interface BoardState {
   timer: TimerState
   columns: Column[]
   cards: StoredCard[]
+  /** In the order the action points were added. They hold nothing that a participant may not see. */
+  actionPoints: ActionPoint[]
   participants: StoredParticipant[]
 }
