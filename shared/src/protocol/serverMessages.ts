@@ -10,6 +10,7 @@ export type RejectionReason =
   | 'notJoined'
   | 'unknownColumn'
   | 'unknownActionPoint'
+  | 'columnNotEmpty'
   | 'notFacilitator'
   | 'boardLocked'
   | 'nameTaken'

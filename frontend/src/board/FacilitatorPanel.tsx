@@ -1,22 +1,30 @@
 import { useId, useState } from 'react'
+import { AddColumnForm } from './AddColumnForm.tsx'
 import { CopyableLink } from './CopyableLink.tsx'
 import {
   buildFacilitatorLink,
   buildParticipantLink,
 } from './facilitatorLinks.ts'
 import { readFacilitatorToken } from './facilitatorTokenStorage.ts'
+import { RenameBoardForm } from './RenameBoardForm.tsx'
 
 interface FacilitatorPanelProps {
   boardId: string
+  title: string
   locked: boolean
   onSetLocked: (locked: boolean) => void
+  onRenameBoard: (title: string) => void
+  onAddColumn: (title: string, description: string) => void
 }
 
-/** The controls only a facilitator sees: the two links to share, and the board lock. */
+/** The controls only a facilitator sees: the two links to share, the board lock, the board title and new columns. */
 export function FacilitatorPanel({
   boardId,
+  title,
   locked,
   onSetLocked,
+  onRenameBoard,
+  onAddColumn,
 }: FacilitatorPanelProps) {
   const headingId = useId()
   const [facilitatorToken] = useState(() => readFacilitatorToken(boardId))
@@ -37,6 +45,13 @@ export function FacilitatorPanel({
       <button type="button" onClick={() => onSetLocked(!locked)}>
         {locked ? 'Unlock board' : 'Lock board'}
       </button>
+      <RenameBoardForm
+        key={title}
+        currentTitle={title}
+        locked={locked}
+        onRename={onRenameBoard}
+      />
+      <AddColumnForm locked={locked} onAdd={onAddColumn} />
     </aside>
   )
 }

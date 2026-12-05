@@ -5,6 +5,7 @@ import {
   type SnapshotMessage,
 } from '@retro-board/shared'
 import { afterEach, beforeEach } from 'vitest'
+import type { BoardStore } from '../../src/board-store/boardStore.ts'
 import { InMemoryBoardStore } from '../../src/board-store/inMemoryBoardStore.ts'
 import {
   startLocalServer,
@@ -12,18 +13,25 @@ import {
 } from '../../src/local-server/localServer.ts'
 import { TestClient } from './testClient.ts'
 
+export interface ProtocolServerOptions {
+  /** Wraps the empty in-memory store that each test starts with. */
+  wrapStore?: (store: BoardStore) => BoardStore
+}
+
 /**
  * Starts a local server with an empty in-memory store before each test of the calling file.
  * After each test it closes the server and every client that connect() opened.
  */
-export function useProtocolServer(): { connect: () => Promise<TestClient> } {
+export function useProtocolServer({
+  wrapStore = (store) => store,
+}: ProtocolServerOptions = {}): { connect: () => Promise<TestClient> } {
   let server: LocalServer
   const clients: TestClient[] = []
 
   beforeEach(async () => {
     server = await startLocalServer({
       port: 0,
-      store: new InMemoryBoardStore(),
+      store: wrapStore(new InMemoryBoardStore()),
     })
   })
 
@@ -77,6 +85,16 @@ export function joinBoard(
   return client.nextMessageOfType('snapshot')
 }
 
+/** Reads messages until a snapshot arrives and returns it. The events that came before it are dropped. */
+export async function skipToSnapshot(
+  client: TestClient,
+): Promise<SnapshotMessage> {
+  for (;;) {
+    const message = await client.nextMessage()
+    if (message.type === 'snapshot') return message
+  }
+}
+
 export async function join(
   client: TestClient,
   boardId: string,
@@ -97,4 +115,34 @@ export function selfName(snapshot: Snapshot): string {
   )
   if (!self) throw new Error('the snapshot does not list its own participant')
   return self.displayName
+}
+
+/** A team board with a facilitator and a participant on it. */
+export interface Meeting {
+  boardId: string
+  facilitator: TestClient
+  participant: TestClient
+  /** The board as the participant first saw it. */
+  snapshot: Snapshot
+  good: string
+}
+
+/** Opens a board with a facilitator and a participant who have both joined and read every message so far. */
+export async function openMeeting(
+  connect: () => Promise<TestClient>,
+): Promise<Meeting> {
+  const facilitator = await connect()
+  const participant = await connect()
+  const { boardId, facilitatorToken } =
+    await createTeamBoardWithToken(facilitator)
+  await joinAsFacilitator(facilitator, boardId, facilitatorToken)
+  const snapshot = await join(participant, boardId)
+  await facilitator.nextMessageOfType('event')
+  return {
+    boardId,
+    facilitator,
+    participant,
+    snapshot,
+    good: columnId(snapshot, 'Good'),
+  }
 }

@@ -17,6 +17,10 @@ import type { Transport } from './transport.ts'
 
 type JoinedBoardCommand = Exclude<Command, { type: 'createBoard' | 'join' }>
 
+const maxSaveRetries = 3
+
+const loadNoBoard = (): Promise<undefined> => Promise.resolve(undefined)
+
 /** What happened to one command. It never holds card text, names or secrets. */
 export interface HandledCommand {
   commandType: string
@@ -84,7 +88,7 @@ export class MessageHandler {
     connectionId: string,
     command: CommandOfType<'createBoard'>,
   ): Promise<Outcome> {
-    const result = await this.applyAndSave(undefined, command, undefined)
+    const result = await this.applyAndSave(loadNoBoard, command, undefined)
     if (!result.accepted) return this.sendRejection(connectionId, result.reason)
     const { facilitatorToken } = result
     if (!facilitatorToken) {
@@ -105,8 +109,11 @@ export class MessageHandler {
     connectionId: string,
     command: CommandOfType<'join'>,
   ): Promise<Outcome> {
-    const board = await this.store.loadBoard(command.boardId)
-    const result = await this.applyAndSave(board, command, undefined)
+    const result = await this.applyAndSave(
+      () => this.store.loadBoard(command.boardId),
+      command,
+      undefined,
+    )
     if (!result.accepted) {
       return this.sendRejection(connectionId, result.reason, command.boardId)
     }
@@ -126,6 +133,7 @@ export class MessageHandler {
       type: 'snapshot',
       snapshot: toSnapshot(result.board, {
         viewerId: joined.participantId,
+        now: Date.now(),
         presentParticipantIds: new Set([
           joined.participantId,
           ...present.map((connection) => connection.participantId),
@@ -198,9 +206,8 @@ export class MessageHandler {
     if (!connection) return this.sendRejection(connectionId, 'notJoined')
     const { boardId } = connection
 
-    const board = await this.store.loadBoard(connection.boardId)
     const result = await this.applyAndSave(
-      board,
+      () => this.store.loadBoard(boardId),
       command,
       connection.participantId,
     )
@@ -212,22 +219,30 @@ export class MessageHandler {
     return { boardId }
   }
 
-  /** Applies the command and saves the board when it changed. A save that loses a version race is rejected as busy. */
+  /**
+   * Loads the board, applies the command and saves the board when it changed.
+   * A save that loses a version race loads the board and applies the command again, up to maxSaveRetries times.
+   * After that the command is rejected as busy.
+   */
   private async applyAndSave(
-    board: BoardState | undefined,
+    loadBoard: () => Promise<BoardState | undefined>,
     command: Command,
     participantId: string | undefined,
   ): Promise<CommandResult> {
-    const result = applyCommand(board, command, {
-      participantId,
-      now: Date.now(),
-      newId,
-      random: Math.random,
-    })
-    if (!result.accepted || result.board === board) return result
+    for (let retries = 0; retries <= maxSaveRetries; retries++) {
+      const board = await loadBoard()
+      const result = applyCommand(board, command, {
+        participantId,
+        now: Date.now(),
+        newId,
+        random: Math.random,
+      })
+      if (!result.accepted || result.board === board) return result
 
-    const outcome = await this.store.saveBoard(result.board, board?.version)
-    return outcome === 'saved' ? result : reject('busy')
+      const outcome = await this.store.saveBoard(result.board, board?.version)
+      if (outcome === 'saved') return result
+    }
+    return reject('busy')
   }
 
   private async broadcast(
@@ -267,7 +282,13 @@ export class MessageHandler {
     return { boardId, rejectionReason: reason }
   }
 
-  private send(connectionId: string, message: ServerMessage): Promise<void> {
-    return this.transport.send(connectionId, encodeServerMessage(message))
+  /** Sends the frames of one message in order, because the client reassembles chunks as they arrive. */
+  private async send(
+    connectionId: string,
+    message: ServerMessage,
+  ): Promise<void> {
+    for (const frame of encodeServerMessage(message, newId())) {
+      await this.transport.send(connectionId, frame)
+    }
   }
 }

@@ -1,6 +1,6 @@
 import {
-  decodeServerMessage,
   encodeCommand,
+  ServerMessageDecoder,
   type Command,
   type ServerMessage,
 } from '@retro-board/shared'
@@ -10,6 +10,8 @@ const messageTimeoutMs = 2000
 /** A protocol client for tests. It records every server message so tests can read them in arrival order. */
 export class TestClient {
   private readonly socket: WebSocket
+  private readonly decoder = new ServerMessageDecoder()
+  private readonly frames: string[] = []
   private readonly received: ServerMessage[] = []
   private readCount = 0
   private notifyArrival: (() => void) | undefined
@@ -17,7 +19,11 @@ export class TestClient {
   private constructor(socket: WebSocket) {
     this.socket = socket
     socket.addEventListener('message', (event) => {
-      this.received.push(decodeServerMessage(String(event.data)))
+      const frame = String(event.data)
+      this.frames.push(frame)
+      const message = this.decoder.decode(frame)
+      if (!message) return
+      this.received.push(message)
       this.notifyArrival?.()
     })
   }
@@ -68,6 +74,11 @@ export class TestClient {
   /** Every message received so far, including the ones already read. */
   allMessages(): ServerMessage[] {
     return [...this.received]
+  }
+
+  /** Every raw frame received so far. A message that the server split into chunks is several frames. */
+  allFrames(): string[] {
+    return [...this.frames]
   }
 
   close(): void {

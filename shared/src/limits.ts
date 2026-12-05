@@ -11,4 +11,6 @@ export const limits = {
   displayName: 40,
   actionPointOwner: 40,
   participantsPerBoard: 100,
+  timerDurationMinMs: 1000,
+  timerDurationMaxMs: 3_600_000,
 } as const

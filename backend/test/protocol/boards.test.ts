@@ -1,3 +1,4 @@
+import { limits, templates } from '@retro-board/shared'
 import { describe, expect, test } from 'vitest'
 import { createTeamBoard, join, useProtocolServer } from './harness.ts'
 
@@ -23,6 +24,59 @@ describe('creating a board', () => {
       'Stop',
       'Kudos',
     ])
+  })
+
+  test.each(templates)(
+    'the $id template opens with its title and columns',
+    async (template) => {
+      const creator = await connect()
+      creator.send({ type: 'createBoard', templateId: template.id })
+      const { boardId } = await creator.nextMessageOfType('boardCreated')
+
+      const snapshot = await join(creator, boardId)
+
+      expect(snapshot.title).toBe(template.title)
+      expect(
+        snapshot.columns.map(({ title, description }) => ({
+          title,
+          description,
+        })),
+      ).toEqual(template.columns)
+    },
+  )
+
+  test('the facilitator sets the title when creating the board', async () => {
+    const creator = await connect()
+    creator.send({
+      type: 'createBoard',
+      templateId: 'blank',
+      title: 'Sprint 42',
+    })
+    const { boardId } = await creator.nextMessageOfType('boardCreated')
+
+    const snapshot = await join(creator, boardId)
+
+    expect(snapshot.title).toBe('Sprint 42')
+  })
+
+  test('a title of 100 characters is accepted and 101 is rejected', async () => {
+    const creator = await connect()
+
+    creator.send({
+      type: 'createBoard',
+      templateId: 'blank',
+      title: 'a'.repeat(limits.boardTitle),
+    })
+    expect(await creator.nextMessage()).toMatchObject({ type: 'boardCreated' })
+    creator.send({
+      type: 'createBoard',
+      templateId: 'blank',
+      title: 'a'.repeat(limits.boardTitle + 1),
+    })
+    expect(await creator.nextMessage()).toEqual({
+      type: 'rejected',
+      reason: 'invalidCommand',
+    })
   })
 
   test('a board from an unknown template is rejected', async () => {
