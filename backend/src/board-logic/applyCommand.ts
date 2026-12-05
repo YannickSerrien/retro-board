@@ -12,12 +12,15 @@ import { addActionPoint } from './commands/addActionPoint.ts'
 import { addColumn } from './commands/addColumn.ts'
 import { createBoard } from './commands/createBoard.ts'
 import { deleteActionPoint } from './commands/deleteActionPoint.ts'
+import { deleteCard } from './commands/deleteCard.ts'
 import { deleteColumn } from './commands/deleteColumn.ts'
 import { editActionPoint } from './commands/editActionPoint.ts'
+import { editCard } from './commands/editCard.ts'
 import { editColumn } from './commands/editColumn.ts'
 import { join } from './commands/join.ts'
 import { ping } from './commands/ping.ts'
 import { publishCard } from './commands/publishCard.ts'
+import { recolourCard } from './commands/recolourCard.ts'
 import { renameBoard } from './commands/renameBoard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
 import { reorderColumns } from './commands/reorderColumns.ts'
@@ -29,6 +32,9 @@ const boardCommandHandlers: {
   [T in BoardCommandType]: BoardCommandHandler<T>
 } = {
   publishCard,
+  editCard,
+  recolourCard,
+  deleteCard,
   renameSelf,
   lockBoard,
   unlockBoard,
@@ -52,6 +58,9 @@ const boardCommandHandlers: {
  */
 const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   publishCard: true,
+  editCard: true,
+  recolourCard: true,
+  deleteCard: true,
   renameSelf: false,
   lockBoard: false,
   unlockBoard: false,

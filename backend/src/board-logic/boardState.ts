@@ -1,10 +1,18 @@
-import type { ActionPoint, Column, TimerState } from '@retro-board/shared'
+import type {
+  ActionPoint,
+  CardColour,
+  Column,
+  TimerState,
+} from '@retro-board/shared'
 
 /** A published card as stored. It may hold data that participants must not see. */
 export interface StoredCard {
   id: string
   columnId: string
   text: string
+  colour: CardColour
+  /** The ID of the participant who published the card. Clients see it only as an own-card flag, or as the author's display name. */
+  authorId: string
 }
 
 /** A participant as stored. The secret hash must never reach a client. */
@@ -23,6 +31,8 @@ export interface BoardState {
   /** The hash of the facilitator token. The token itself is never stored. */
   facilitatorTokenHash: string
   title: string
+  /** True when no card shows its author. Fixed when the board is created. */
+  anonymous: boolean
   /** True while the facilitator has locked the board. */
   locked: boolean
   timer: TimerState

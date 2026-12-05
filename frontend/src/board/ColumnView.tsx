@@ -1,10 +1,13 @@
 import type { Card, Column } from '@retro-board/shared'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { CardView, type CardActions } from './CardView.tsx'
 
 interface ColumnViewProps {
   column: Column
   cards: Card[]
   locked: boolean
+  isFacilitator: boolean
+  cardActions: CardActions
   onPublish: (text: string) => void
   /** Shown under the title. Only the facilitator gets them. */
   facilitatorControls?: ReactNode
@@ -14,6 +17,8 @@ export function ColumnView({
   column,
   cards,
   locked,
+  isFacilitator,
+  cardActions,
   onPublish,
   facilitatorControls,
 }: ColumnViewProps) {
@@ -28,9 +33,13 @@ export function ColumnView({
       {facilitatorControls}
       <ul className="cards">
         {cards.map((card) => (
-          <li key={card.id} className="card">
-            {card.text}
-          </li>
+          <CardView
+            key={card.id}
+            card={card}
+            locked={locked}
+            isFacilitator={isFacilitator}
+            actions={cardActions}
+          />
         ))}
       </ul>
       <AddCardForm

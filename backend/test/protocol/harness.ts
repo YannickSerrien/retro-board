@@ -54,11 +54,12 @@ export async function createTeamBoard(client: TestClient): Promise<string> {
   return (await createTeamBoardWithToken(client)).boardId
 }
 
-/** Creates a board from the team template and returns its ID with the facilitator token. */
+/** Creates a board from the team template and returns its ID with the facilitator token. Pass anonymous to override the template's default. */
 export async function createTeamBoardWithToken(
   client: TestClient,
+  { anonymous }: { anonymous?: boolean } = {},
 ): Promise<{ boardId: string; facilitatorToken: string }> {
-  client.send({ type: 'createBoard', templateId: teamTemplate.id })
+  client.send({ type: 'createBoard', templateId: teamTemplate.id, anonymous })
   const { boardId, facilitatorToken } =
     await client.nextMessageOfType('boardCreated')
   return { boardId, facilitatorToken }
@@ -130,11 +131,14 @@ export interface Meeting {
 /** Opens a board with a facilitator and a participant who have both joined and read every message so far. */
 export async function openMeeting(
   connect: () => Promise<TestClient>,
+  options: { anonymous?: boolean } = {},
 ): Promise<Meeting> {
   const facilitator = await connect()
   const participant = await connect()
-  const { boardId, facilitatorToken } =
-    await createTeamBoardWithToken(facilitator)
+  const { boardId, facilitatorToken } = await createTeamBoardWithToken(
+    facilitator,
+    options,
+  )
   await joinAsFacilitator(facilitator, boardId, facilitatorToken)
   const snapshot = await join(participant, boardId)
   await facilitator.nextMessageOfType('event')

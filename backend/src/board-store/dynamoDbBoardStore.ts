@@ -192,6 +192,7 @@ function parseBoard(item: Item): BoardState {
   const stored = JSON.parse(item['board']?.S ?? '') as Partial<BoardState>
   return {
     participants: [],
+    anonymous: true,
     actionPoints: [],
     locked: false,
     timer: { durationMs: teamTemplate.timerDurationSeconds * 1000 },

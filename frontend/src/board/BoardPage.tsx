@@ -57,6 +57,15 @@ export function BoardPage() {
                 (card) => card.columnId === column.id,
               )}
               locked={snapshot.locked}
+              isFacilitator={snapshot.isFacilitator}
+              cardActions={{
+                onEdit: (cardId, text) =>
+                  sendCommand({ type: 'editCard', cardId, text }),
+                onRecolour: (cardId, colour) =>
+                  sendCommand({ type: 'recolourCard', cardId, colour }),
+                onDelete: (cardId) =>
+                  sendCommand({ type: 'deleteCard', cardId }),
+              }}
               onPublish={(text) => publishCard(column.id, text)}
               facilitatorControls={
                 snapshot.isFacilitator && (

@@ -1,4 +1,9 @@
-import type { Card, Participant, Snapshot } from '@retro-board/shared'
+import type {
+  BoardEvent,
+  Card,
+  Participant,
+  Snapshot,
+} from '@retro-board/shared'
 import type { BoardState, StoredCard, StoredParticipant } from './boardState.ts'
 import { isFacilitator } from './facilitator.ts'
 
@@ -19,8 +24,9 @@ export function toSnapshot(
     boardId: board.id,
     version: board.version,
     title: board.title,
+    anonymous: board.anonymous,
     columns: board.columns,
-    cards: board.cards.map(toPublicCard),
+    cards: board.cards.map((card) => toCard(board, card, viewerId)),
     actionPoints: board.actionPoints,
     participants: board.participants
       .filter((participant) => presentParticipantIds.has(participant.id))
@@ -33,9 +39,38 @@ export function toSnapshot(
   }
 }
 
-/** Copies only the card fields that every participant may see. */
-export function toPublicCard(card: StoredCard): Card {
-  return { id: card.id, columnId: card.columnId, text: card.text }
+/**
+ * Builds the card as the viewer may see it.
+ * A card on an anonymous board never names its author. The viewer only learns whether the card is their own.
+ */
+export function toCard(
+  board: BoardState,
+  card: StoredCard,
+  viewerId: string,
+): Card {
+  const { id, columnId, text, colour } = card
+  const publicCard: Card = {
+    id,
+    columnId,
+    text,
+    colour,
+    own: card.authorId === viewerId,
+  }
+  const author = board.participants.find(({ id }) => id === card.authorId)
+  return board.anonymous || !author
+    ? publicCard
+    : { ...publicCard, authorName: author.displayName }
+}
+
+/** Builds the event as the viewer may see it. Pass the board as it is after the event. */
+export function toRecipientEvent(
+  board: BoardState,
+  event: BoardEvent,
+  viewerId: string,
+): BoardEvent {
+  if (event.type !== 'cardPublished') return event
+  const card = board.cards.find(({ id }) => id === event.card.id)
+  return card ? { ...event, card: toCard(board, card, viewerId) } : event
 }
 
 /** Copies only the participant fields that every participant may see. */

@@ -21,6 +21,7 @@ function board(version: number, title = 'Retrospective'): BoardState {
     version,
     facilitatorTokenHash: 'token-hash',
     title,
+    anonymous: true,
     locked: false,
     timer: { durationMs: 300_000 },
     columns: [],

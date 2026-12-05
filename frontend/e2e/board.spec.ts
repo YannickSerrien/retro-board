@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
 function cardsIn(page: Page, columnTitle: string) {
-  return page.getByRole('region', { name: columnTitle }).getByRole('listitem')
+  return page
+    .getByRole('region', { name: columnTitle })
+    .getByRole('listitem')
+    .locator('.card-text')
 }
 
 test('a board is shared by link, shows cards live and can be locked', async ({
@@ -135,4 +138,40 @@ test('the facilitator picks a template, names the board and edits its columns', 
   await page.getByRole('button', { name: 'Delete Mad' }).click()
   await expect(page.getByRole('alert')).toContainText('still has cards')
   await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
+})
+
+test('only the author edits a card, and the facilitator can delete it', async ({
+  browser,
+}) => {
+  const facilitator = await (await browser.newContext()).newPage()
+  const participant = await (await browser.newContext()).newPage()
+  await facilitator.goto('/')
+  await expect(facilitator.getByLabel('Anonymous mode')).toBeChecked()
+  await facilitator.getByRole('button', { name: 'Create board' }).click()
+  const participantLink = await facilitator
+    .getByLabel('Participant link')
+    .inputValue()
+  await participant.goto(participantLink)
+  const good = participant.getByRole('region', { name: 'Good' })
+  await good.getByLabel('New card in Good').fill('Fast reviews')
+  await good.getByRole('button', { name: 'Add card' }).click()
+
+  await expect(cardsIn(facilitator, 'Good')).toHaveText(['Fast reviews'])
+  const facilitatorGood = facilitator.getByRole('region', { name: 'Good' })
+  await expect(
+    facilitatorGood.getByRole('button', { name: 'Edit card' }),
+  ).toHaveCount(0)
+  await expect(
+    facilitatorGood.getByRole('button', { name: 'Delete card' }),
+  ).toBeVisible()
+
+  await good.getByRole('button', { name: 'Edit card' }).click()
+  await good.getByLabel('Card text').fill('Faster reviews')
+  await good.getByRole('button', { name: 'Save card' }).click()
+
+  await expect(cardsIn(facilitator, 'Good')).toHaveText(['Faster reviews'])
+
+  await facilitatorGood.getByRole('button', { name: 'Delete card' }).click()
+
+  await expect(cardsIn(participant, 'Good')).toHaveCount(0)
 })
