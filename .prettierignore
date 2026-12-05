@@ -1,2 +1,4 @@
 .scratch/
 package-lock.json
+**/.terraform/
+**/.build/

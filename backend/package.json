@@ -7,13 +7,19 @@
     "start:local": "node src/local-server/main.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
+    "build:lambda": "esbuild src/lambda/handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda/index.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\""
   },
   "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1164.0",
+    "@aws-sdk/client-dynamodb": "^3.1164.0",
     "@retro-board/shared": "*",
     "ws": "^8.22.1"
   },
   "devDependencies": {
-    "@types/ws": "^8.18.2"
+    "@types/aws-lambda": "^8.10.164",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2"
   }
 }
