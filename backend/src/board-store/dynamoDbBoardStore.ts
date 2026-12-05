@@ -191,6 +191,7 @@ function parseBoard(item: Item): BoardState {
   const stored = JSON.parse(item['board']?.S ?? '') as Partial<BoardState>
   return {
     participants: [],
+    actionPoints: [],
     locked: false,
     facilitatorTokenHash: '',
     ...stored,

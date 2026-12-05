@@ -19,6 +19,7 @@ export function toSnapshot(
     title: board.title,
     columns: board.columns,
     cards: board.cards.map(toPublicCard),
+    actionPoints: board.actionPoints,
     participants: board.participants
       .filter((participant) => presentParticipantIds.has(participant.id))
       .map(toPublicParticipant),

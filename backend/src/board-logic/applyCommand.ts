@@ -8,7 +8,10 @@ import {
   type BoardCommandType,
   type CommandResult,
 } from './commandResult.ts'
+import { addActionPoint } from './commands/addActionPoint.ts'
 import { createBoard } from './commands/createBoard.ts'
+import { deleteActionPoint } from './commands/deleteActionPoint.ts'
+import { editActionPoint } from './commands/editActionPoint.ts'
 import { join } from './commands/join.ts'
 import { publishCard } from './commands/publishCard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
@@ -22,6 +25,9 @@ const boardCommandHandlers: {
   renameSelf,
   lockBoard,
   unlockBoard,
+  addActionPoint,
+  editActionPoint,
+  deleteActionPoint,
 }
 
 /**
@@ -33,6 +39,9 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   renameSelf: false,
   lockBoard: false,
   unlockBoard: false,
+  addActionPoint: true,
+  editActionPoint: true,
+  deleteActionPoint: true,
 }
 
 /**

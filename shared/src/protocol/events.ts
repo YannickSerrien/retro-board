@@ -1,3 +1,6 @@
+import type { ActionPointAddedEvent } from './events/actionPointAdded.ts'
+import type { ActionPointDeletedEvent } from './events/actionPointDeleted.ts'
+import type { ActionPointEditedEvent } from './events/actionPointEdited.ts'
 import type { CardPublishedEvent } from './events/cardPublished.ts'
 import type { LockChangedEvent } from './events/lockChanged.ts'
 import type { OfType } from './ofType.ts'
@@ -12,6 +15,9 @@ export type BoardEvent =
   | ParticipantJoinedEvent
   | ParticipantLeftEvent
   | ParticipantRenamedEvent
+  | ActionPointAddedEvent
+  | ActionPointEditedEvent
+  | ActionPointDeletedEvent
 
 export type BoardEventType = BoardEvent['type']
 

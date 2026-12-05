@@ -11,6 +11,18 @@ export interface Card {
   text: string
 }
 
+/** What a person writes about an agreed follow-up. The owner is free text. The due date is a calendar date written as YYYY-MM-DD. */
+export interface ActionPointFields {
+  description: string
+  owner?: string
+  dueDate?: string
+}
+
+/** An action point with the ID that the server gave it. */
+export interface ActionPoint extends ActionPointFields {
+  id: string
+}
+
 /**
  * The full board state as one participant sees it. Cards are in publish order.
  * The participants are those with at least one open connection.
@@ -21,6 +33,8 @@ export interface Snapshot {
   title: string
   columns: Column[]
   cards: Card[]
+  /** In the order the action points were added. */
+  actionPoints: ActionPoint[]
   participants: Participant[]
   selfParticipantId: string
   /** True while the facilitator has locked the board. */

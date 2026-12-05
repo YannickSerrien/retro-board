@@ -1,14 +1,23 @@
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
 import { ColumnView } from './ColumnView.tsx'
+import { ActionPointsPanel } from './ActionPointsPanel.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
 import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
   const { boardId = '' } = useParams()
-  const { snapshot, rejection, publishCard, renameSelf, setLocked } =
-    useBoard(boardId)
+  const {
+    snapshot,
+    rejection,
+    publishCard,
+    renameSelf,
+    setLocked,
+    addActionPoint,
+    editActionPoint,
+    deleteActionPoint,
+  } = useBoard(boardId)
   const rejectionAlert = rejection && (
     <p role="alert">{rejectionMessages[rejection]}</p>
   )
@@ -49,6 +58,16 @@ export function BoardPage() {
               onSetLocked={setLocked}
             />
           )}
+          <ActionPointsPanel
+            actionPoints={snapshot.actionPoints}
+            presentNames={snapshot.participants.map(
+              ({ displayName }) => displayName,
+            )}
+            locked={snapshot.locked}
+            onAdd={addActionPoint}
+            onEdit={editActionPoint}
+            onDelete={deleteActionPoint}
+          />
           <ParticipantsPanel
             participants={snapshot.participants}
             selfParticipantId={snapshot.selfParticipantId}

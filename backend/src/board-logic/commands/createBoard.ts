@@ -27,6 +27,7 @@ export function createBoard(
         title: column.title,
       })),
       cards: [],
+      actionPoints: [],
       participants: [],
     },
     facilitatorToken,

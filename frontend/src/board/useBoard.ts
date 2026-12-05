@@ -1,4 +1,5 @@
 import type {
+  ActionPointFields,
   RejectionReason,
   ServerMessage,
   Snapshot,
@@ -59,7 +60,37 @@ export function useBoard(boardId: string) {
     connection.current?.send({ type: locked ? 'lockBoard' : 'unlockBoard' })
   }, [])
 
-  return { ...view, publishCard, renameSelf, setLocked }
+  const addActionPoint = useCallback((fields: ActionPointFields) => {
+    setView((view) => ({ ...view, rejection: undefined }))
+    connection.current?.send({ type: 'addActionPoint', ...fields })
+  }, [])
+
+  const editActionPoint = useCallback(
+    (actionPointId: string, fields: ActionPointFields) => {
+      setView((view) => ({ ...view, rejection: undefined }))
+      connection.current?.send({
+        type: 'editActionPoint',
+        actionPointId,
+        ...fields,
+      })
+    },
+    [],
+  )
+
+  const deleteActionPoint = useCallback((actionPointId: string) => {
+    setView((view) => ({ ...view, rejection: undefined }))
+    connection.current?.send({ type: 'deleteActionPoint', actionPointId })
+  }, [])
+
+  return {
+    ...view,
+    publishCard,
+    renameSelf,
+    setLocked,
+    addActionPoint,
+    editActionPoint,
+    deleteActionPoint,
+  }
 }
 
 function rememberNewIdentity(boardId: string, message: ServerMessage): void {

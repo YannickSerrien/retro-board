@@ -4,6 +4,9 @@ import type {
   EventMessage,
   Snapshot,
 } from '@retro-board/shared'
+import { actionPointAdded } from './actionPointAdded.ts'
+import { actionPointDeleted } from './actionPointDeleted.ts'
+import { actionPointEdited } from './actionPointEdited.ts'
 import { cardPublished } from './cardPublished.ts'
 import { lockChanged } from './lockChanged.ts'
 import { participantJoined } from './participantJoined.ts'
@@ -18,6 +21,9 @@ const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   participantJoined,
   participantLeft,
   participantRenamed,
+  actionPointAdded,
+  actionPointEdited,
+  actionPointDeleted,
 }
 
 /** Applies an event message to a snapshot and moves it to the message's board version. */
