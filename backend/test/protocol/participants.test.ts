@@ -364,6 +364,21 @@ describe('participant limit', () => {
   })
 })
 
+describe('the participants that a client receives', () => {
+  test('each one holds only its ID and display name', async () => {
+    const owner = await connect()
+    const boardId = await createTeamBoard(owner)
+    await joinBoard(owner, boardId)
+
+    const { snapshot } = await joinBoard(await connect(), boardId)
+
+    expect(snapshot.participants).toHaveLength(2)
+    for (const participant of snapshot.participants) {
+      expect(Object.keys(participant).sort()).toEqual(['displayName', 'id'])
+    }
+  })
+})
+
 describe('participant secrets', () => {
   test('a secret reaches only its owner, once, and no hash is ever sent', async () => {
     const owner = await connect()
