@@ -1,3 +1,4 @@
+import { buildMarkdownExport } from '@retro-board/shared'
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
 import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
@@ -115,6 +116,7 @@ export function BoardPage() {
               onAddColumn={(title, description) =>
                 sendCommand({ type: 'addColumn', title, description })
               }
+              buildMarkdown={() => buildMarkdownExport(snapshot, new Date())}
             />
           )}
           <TimerPanel
