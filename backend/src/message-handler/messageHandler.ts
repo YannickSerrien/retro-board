@@ -133,6 +133,7 @@ export class MessageHandler {
       type: 'snapshot',
       snapshot: toSnapshot(result.board, {
         viewerId: joined.participantId,
+        now: Date.now(),
         presentParticipantIds: new Set([
           joined.participantId,
           ...present.map((connection) => connection.participantId),

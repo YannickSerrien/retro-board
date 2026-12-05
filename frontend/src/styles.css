@@ -140,6 +140,62 @@ main {
   gap: 0.25rem;
 }
 
+.timer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.timer-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.timer-display {
+  margin: 0;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-panel p[role='alert'] {
+  margin: 0;
+  font-weight: 700;
+}
+
+.timer-duration {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.timer-duration input {
+  flex: 1;
+  min-width: 0;
+}
+
+.timer-panel-expired {
+  background: #cf222e;
+  color: #ffffff;
+  animation: timer-flash 1s steps(2, jump-none) infinite;
+}
+
+@keyframes timer-flash {
+  from {
+    background: #cf222e;
+  }
+  to {
+    background: #82071e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-panel-expired {
+    animation: none;
+  }
+}
+
 .column-description {
   margin: 0;
   color: #57606a;

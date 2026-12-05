@@ -6,12 +6,14 @@ import { isFacilitator } from './facilitator.ts'
 export interface SnapshotAudience {
   viewerId: string
   presentParticipantIds: ReadonlySet<string>
+  /** The server clock in epoch milliseconds. */
+  now: number
 }
 
 /** Builds the view of the board that one participant may see. */
 export function toSnapshot(
   board: BoardState,
-  { viewerId, presentParticipantIds }: SnapshotAudience,
+  { viewerId, presentParticipantIds, now }: SnapshotAudience,
 ): Snapshot {
   return {
     boardId: board.id,
@@ -25,6 +27,8 @@ export function toSnapshot(
     selfParticipantId: viewerId,
     locked: board.locked,
     isFacilitator: isFacilitator(board, viewerId),
+    timer: board.timer,
+    serverTime: now,
   }
 }
 

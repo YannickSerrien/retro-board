@@ -1,4 +1,5 @@
 import type { Participant } from './participant.ts'
+import type { TimerState } from './timer.ts'
 
 export interface Column {
   id: string
@@ -29,4 +30,7 @@ export interface Snapshot {
   locked: boolean
   /** True when the viewer may use facilitator-only commands. */
   isFacilitator: boolean
+  timer: TimerState
+  /** The server clock in epoch milliseconds when the snapshot was built. Clients use it to correct for a client clock that differs from the server clock. */
+  serverTime: number
 }

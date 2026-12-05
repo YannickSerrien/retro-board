@@ -19,6 +19,7 @@ import { renameBoard } from './commands/renameBoard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
 import { reorderColumns } from './commands/reorderColumns.ts'
 import { lockBoard, unlockBoard } from './commands/setLock.ts'
+import { resetTimer, setTimerDuration, startTimer } from './commands/timer.ts'
 
 /** Register the handler for every new command here. */
 const boardCommandHandlers: {
@@ -34,6 +35,9 @@ const boardCommandHandlers: {
   reorderColumns,
   deleteColumn,
   renameBoard,
+  setTimerDuration,
+  startTimer,
+  resetTimer,
 }
 
 /**
@@ -51,6 +55,9 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   reorderColumns: true,
   deleteColumn: true,
   renameBoard: true,
+  setTimerDuration: false,
+  startTimer: false,
+  resetTimer: false,
 }
 
 /**

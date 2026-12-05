@@ -8,6 +8,7 @@ import {
   type AttributeValue,
   type DynamoDBClient,
 } from '@aws-sdk/client-dynamodb'
+import { teamTemplate } from '@retro-board/shared'
 import type { BoardState } from '../board-logic/boardState.ts'
 import { boardLifetimeMs, connectionLifetimeMs } from './boardLifetime.ts'
 import type { BoardStore, Connection, SaveOutcome } from './boardStore.ts'
@@ -192,6 +193,7 @@ function parseBoard(item: Item): BoardState {
   return {
     participants: [],
     locked: false,
+    timer: { durationMs: teamTemplate.timerDurationSeconds * 1000 },
     facilitatorTokenHash: '',
     ...stored,
   } as BoardState

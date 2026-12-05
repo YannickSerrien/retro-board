@@ -6,6 +6,7 @@ import { ColumnControls } from './ColumnControls.tsx'
 import { ColumnView } from './ColumnView.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
+import { TimerPanel } from './TimerPanel.tsx'
 import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
@@ -14,6 +15,7 @@ export function BoardPage() {
     snapshot,
     rejection,
     connected,
+    serverClockOffsetMs,
     sendCommand,
     publishCard,
     renameSelf,
@@ -104,6 +106,16 @@ export function BoardPage() {
               }
             />
           )}
+          <TimerPanel
+            timer={snapshot.timer}
+            serverClockOffsetMs={serverClockOffsetMs}
+            isFacilitator={snapshot.isFacilitator}
+            onSetDuration={(durationMs) =>
+              sendCommand({ type: 'setTimerDuration', durationMs })
+            }
+            onStart={() => sendCommand({ type: 'startTimer' })}
+            onReset={() => sendCommand({ type: 'resetTimer' })}
+          />
           <ParticipantsPanel
             participants={snapshot.participants}
             selfParticipantId={snapshot.selfParticipantId}

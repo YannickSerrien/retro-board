@@ -1,4 +1,4 @@
-import type { Column } from '@retro-board/shared'
+import type { Column, TimerState } from '@retro-board/shared'
 
 /** A published card as stored. It may hold data that participants must not see. */
 export interface StoredCard {
@@ -25,6 +25,7 @@ export interface BoardState {
   title: string
   /** True while the facilitator has locked the board. */
   locked: boolean
+  timer: TimerState
   columns: Column[]
   cards: StoredCard[]
   participants: StoredParticipant[]

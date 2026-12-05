@@ -21,6 +21,8 @@ import { hasVersionGap } from './versionGap.ts'
 interface BoardView {
   snapshot: Snapshot | undefined
   rejection: RejectionReason | undefined
+  /** The server clock minus the client clock when the last snapshot arrived. */
+  serverClockOffsetMs: number
   /** False while the socket is closed or still opening. */
   connected: boolean
   /** True from the moment the client sees a version gap until the next snapshot arrives. */
@@ -44,7 +46,8 @@ export function useBoard(boardId: string) {
         setView((view) => ({ ...view, connected })),
       onMessage: (message) => {
         rememberNewIdentity(boardId, message)
-        setView((view) => applyServerMessage(view, message))
+        const receivedAt = Date.now()
+        setView((view) => applyServerMessage(view, message, receivedAt))
         if (isUnknownBoardRejection(message)) current.close()
       },
     })
@@ -79,11 +82,12 @@ export function useBoard(boardId: string) {
     [sendCommand],
   )
 
-  const { snapshot, rejection, connected } = view
+  const { snapshot, rejection, connected, serverClockOffsetMs } = view
   return {
     snapshot,
     rejection,
     connected,
+    serverClockOffsetMs,
     sendCommand,
     publishCard,
     renameSelf,
@@ -114,6 +118,7 @@ function rememberNewIdentity(boardId: string, message: ServerMessage): void {
 const emptyView: BoardView = {
   snapshot: undefined,
   rejection: undefined,
+  serverClockOffsetMs: 0,
   connected: false,
   rejoinRequested: false,
 }
@@ -121,6 +126,7 @@ const emptyView: BoardView = {
 function applyServerMessage(
   view: BoardView,
   message: ServerMessage,
+  receivedAt: number,
 ): BoardView {
   switch (message.type) {
     case 'snapshot':
@@ -129,6 +135,7 @@ function applyServerMessage(
         snapshot: message.snapshot,
         rejection: undefined,
         rejoinRequested: false,
+        serverClockOffsetMs: message.snapshot.serverTime - receivedAt,
       }
     case 'event':
       return applyEventMessage(view, message)
