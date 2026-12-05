@@ -1,10 +1,12 @@
 import type {
+  ActionPoint,
   BoardEvent,
   Card,
   Participant,
   Snapshot,
 } from '@retro-board/shared'
 import type { BoardState, StoredCard, StoredParticipant } from './boardState.ts'
+import { buildActionPoint } from './actionPoint.ts'
 import { isFacilitator } from './facilitator.ts'
 
 /** Who receives a snapshot, and who is on the board at that moment. */
@@ -27,7 +29,7 @@ export function toSnapshot(
     anonymous: board.anonymous,
     columns: board.columns,
     cards: board.cards.map((card) => toCard(board, card, viewerId)),
-    actionPoints: board.actionPoints,
+    actionPoints: board.actionPoints.map(toPublicActionPoint),
     participants: board.participants
       .filter((participant) => presentParticipantIds.has(participant.id))
       .map(toPublicParticipant),
@@ -78,4 +80,9 @@ export function toPublicParticipant(
   participant: StoredParticipant,
 ): Participant {
   return { id: participant.id, displayName: participant.displayName }
+}
+
+/** Copies only the action point fields that exist today. A board stored with a due date on an action point does not send it. */
+function toPublicActionPoint(actionPoint: ActionPoint): ActionPoint {
+  return buildActionPoint(actionPoint.id, actionPoint)
 }

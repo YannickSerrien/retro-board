@@ -21,11 +21,10 @@ export interface Card {
   authorName?: string
 }
 
-/** What a person writes about an agreed follow-up. The owner is free text. The due date is a calendar date written as YYYY-MM-DD. */
+/** What a person writes about an agreed follow-up. The owner is free text. */
 export interface ActionPointFields {
   description: string
   owner?: string
-  dueDate?: string
 }
 
 /** An action point with the ID that the server gave it. */
