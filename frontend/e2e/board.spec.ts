@@ -60,3 +60,39 @@ test('a board is shared by link, shows cards live and can be locked', async ({
 
   await expect(good.getByLabel('New card in Good')).toBeEnabled()
 })
+
+test('the timer counts down for everyone, survives a reload and signals time is up', async ({
+  browser,
+}) => {
+  const facilitator = await (await browser.newContext()).newPage()
+  const participant = await (await browser.newContext()).newPage()
+  await facilitator.goto('/')
+  await facilitator.getByRole('button', { name: 'Create board' }).click()
+  const participantLink = await facilitator
+    .getByLabel('Participant link')
+    .inputValue()
+  await participant.goto(participantLink)
+  await expect(participant.getByRole('timer')).toHaveText('05:00')
+  await expect(
+    participant.getByRole('button', { name: 'Start timer' }),
+  ).toHaveCount(0)
+
+  await facilitator.getByLabel('Timer minutes').fill('2')
+  await facilitator.getByRole('button', { name: 'Set' }).click()
+  await expect(participant.getByRole('timer')).toHaveText('02:00')
+  await facilitator.getByRole('button', { name: 'Start timer' }).click()
+
+  await expect(participant.getByRole('timer')).toHaveText(/^01:5\d$/)
+  await participant.reload()
+  await expect(participant.getByRole('timer')).toHaveText(/^01:5\d$/)
+
+  await participant.clock.install()
+  await participant.reload()
+  await expect(participant.getByRole('timer')).toHaveText(/^01:\d\d$/)
+  await participant.clock.fastForward('02:00')
+  await expect(participant.getByRole('alert')).toHaveText('Time is up.')
+  await expect(participant.getByRole('timer')).toHaveText('00:00')
+
+  await facilitator.getByRole('button', { name: 'Reset timer' }).click()
+  await expect(facilitator.getByRole('timer')).toHaveText('02:00')
+})

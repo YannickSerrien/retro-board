@@ -3,12 +3,22 @@ import { rejectionMessages } from '../rejectionMessages.ts'
 import { ColumnView } from './ColumnView.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
+import { TimerPanel } from './TimerPanel.tsx'
 import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
   const { boardId = '' } = useParams()
-  const { snapshot, rejection, publishCard, renameSelf, setLocked } =
-    useBoard(boardId)
+  const {
+    snapshot,
+    rejection,
+    serverClockOffsetMs,
+    publishCard,
+    renameSelf,
+    setLocked,
+    setTimerDuration,
+    startTimer,
+    resetTimer,
+  } = useBoard(boardId)
   const rejectionAlert = rejection && (
     <p role="alert">{rejectionMessages[rejection]}</p>
   )
@@ -49,6 +59,14 @@ export function BoardPage() {
               onSetLocked={setLocked}
             />
           )}
+          <TimerPanel
+            timer={snapshot.timer}
+            serverClockOffsetMs={serverClockOffsetMs}
+            isFacilitator={snapshot.isFacilitator}
+            onSetDuration={setTimerDuration}
+            onStart={startTimer}
+            onReset={resetTimer}
+          />
           <ParticipantsPanel
             participants={snapshot.participants}
             selfParticipantId={snapshot.selfParticipantId}

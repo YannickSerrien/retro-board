@@ -22,6 +22,7 @@ export function createBoard(
       facilitatorTokenHash: hashSecret(facilitatorToken),
       title: template.title,
       locked: false,
+      timer: { durationMs: template.timerDurationMs },
       columns: template.columns.map((column) => ({
         id: newId(),
         title: column.title,

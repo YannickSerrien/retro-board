@@ -6,12 +6,14 @@ export interface TemplateColumn {
 export interface Template {
   id: string
   title: string
+  timerDurationMs: number
   columns: TemplateColumn[]
 }
 
 export const teamTemplate: Template = {
   id: 'team',
   title: 'Retrospective',
+  timerDurationMs: 5 * 60 * 1000,
   columns: [
     { title: 'Happiness' },
     { title: 'Good' },

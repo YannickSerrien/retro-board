@@ -4,6 +4,7 @@ import type { OfType } from './ofType.ts'
 import type { ParticipantJoinedEvent } from './events/participantJoined.ts'
 import type { ParticipantLeftEvent } from './events/participantLeft.ts'
 import type { ParticipantRenamedEvent } from './events/participantRenamed.ts'
+import type { TimerChangedEvent } from './events/timerChanged.ts'
 
 /** A change to a board that the server broadcasts to every connection on it. Register every new event here. */
 export type BoardEvent =
@@ -12,6 +13,7 @@ export type BoardEvent =
   | ParticipantJoinedEvent
   | ParticipantLeftEvent
   | ParticipantRenamedEvent
+  | TimerChangedEvent
 
 export type BoardEventType = BoardEvent['type']
 

@@ -9,6 +9,7 @@ import { lockChanged } from './lockChanged.ts'
 import { participantJoined } from './participantJoined.ts'
 import { participantLeft } from './participantLeft.ts'
 import { participantRenamed } from './participantRenamed.ts'
+import { timerChanged } from './timerChanged.ts'
 import type { EventReducer } from './eventReducer.ts'
 
 /** Register the reducer for every new event here. */
@@ -18,6 +19,7 @@ const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   participantJoined,
   participantLeft,
   participantRenamed,
+  timerChanged,
 }
 
 /** Applies an event message to a snapshot and moves it to the message's board version. */

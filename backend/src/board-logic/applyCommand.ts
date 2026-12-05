@@ -13,6 +13,7 @@ import { join } from './commands/join.ts'
 import { publishCard } from './commands/publishCard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
 import { lockBoard, unlockBoard } from './commands/setLock.ts'
+import { resetTimer, setTimerDuration, startTimer } from './commands/timer.ts'
 
 /** Register the handler for every new command here. */
 const boardCommandHandlers: {
@@ -22,6 +23,9 @@ const boardCommandHandlers: {
   renameSelf,
   lockBoard,
   unlockBoard,
+  setTimerDuration,
+  startTimer,
+  resetTimer,
 }
 
 /**
@@ -33,6 +37,9 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   renameSelf: false,
   lockBoard: false,
   unlockBoard: false,
+  setTimerDuration: false,
+  startTimer: false,
+  resetTimer: false,
 }
 
 /**

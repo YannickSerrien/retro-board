@@ -1,4 +1,5 @@
 import type {
+  Command,
   RejectionReason,
   ServerMessage,
   Snapshot,
@@ -18,6 +19,8 @@ import {
 interface BoardView {
   snapshot: Snapshot | undefined
   rejection: RejectionReason | undefined
+  /** The server clock minus the client clock when the last snapshot arrived. */
+  serverClockOffsetMs: number
 }
 
 /** Joins a board and keeps its snapshot current with the events the server sends. */
@@ -31,7 +34,8 @@ export function useBoard(boardId: string) {
     const current = new BoardConnection({
       onMessage: (message) => {
         rememberNewIdentity(boardId, message)
-        setView((view) => applyServerMessage(view, message))
+        const receivedAt = Date.now()
+        setView((view) => applyServerMessage(view, message, receivedAt))
       },
     })
     current.send({
@@ -59,7 +63,36 @@ export function useBoard(boardId: string) {
     connection.current?.send({ type: locked ? 'lockBoard' : 'unlockBoard' })
   }, [])
 
-  return { ...view, publishCard, renameSelf, setLocked }
+  const sendCommand = useCallback((command: Command) => {
+    setView((view) => ({ ...view, rejection: undefined }))
+    connection.current?.send(command)
+  }, [])
+
+  const setTimerDuration = useCallback(
+    (durationMs: number) =>
+      sendCommand({ type: 'setTimerDuration', durationMs }),
+    [sendCommand],
+  )
+
+  const startTimer = useCallback(
+    () => sendCommand({ type: 'startTimer' }),
+    [sendCommand],
+  )
+
+  const resetTimer = useCallback(
+    () => sendCommand({ type: 'resetTimer' }),
+    [sendCommand],
+  )
+
+  return {
+    ...view,
+    publishCard,
+    renameSelf,
+    setLocked,
+    setTimerDuration,
+    startTimer,
+    resetTimer,
+  }
 }
 
 function rememberNewIdentity(boardId: string, message: ServerMessage): void {
@@ -68,15 +101,24 @@ function rememberNewIdentity(boardId: string, message: ServerMessage): void {
   }
 }
 
-const emptyView: BoardView = { snapshot: undefined, rejection: undefined }
+const emptyView: BoardView = {
+  snapshot: undefined,
+  rejection: undefined,
+  serverClockOffsetMs: 0,
+}
 
 function applyServerMessage(
   view: BoardView,
   message: ServerMessage,
+  receivedAt: number,
 ): BoardView {
   switch (message.type) {
     case 'snapshot':
-      return { snapshot: message.snapshot, rejection: undefined }
+      return {
+        snapshot: message.snapshot,
+        rejection: undefined,
+        serverClockOffsetMs: message.snapshot.serverTime - receivedAt,
+      }
     case 'event':
       return view.snapshot
         ? { ...view, snapshot: applyEvent(view.snapshot, message) }
