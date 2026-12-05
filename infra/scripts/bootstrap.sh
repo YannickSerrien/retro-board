@@ -2,7 +2,7 @@
 # Creates the Terraform state bucket. Run once per account. Running it again is safe.
 set -euo pipefail
 
-export AWS_PROFILE="${AWS_PROFILE:-my-aws-profile}"
+export AWS_PROFILE=my-aws-profile
 export AWS_REGION=eu-west-1
 bucket=retro-board-tfstate-123456789012
 

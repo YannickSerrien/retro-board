@@ -2,13 +2,14 @@
 # Builds everything, applies Terraform, uploads the frontend and invalidates the index page.
 set -euo pipefail
 
-export AWS_PROFILE="${AWS_PROFILE:-my-aws-profile}"
+export AWS_PROFILE=my-aws-profile
 export AWS_REGION=eu-west-1
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 terraform_dir="$root/infra/terraform"
 
-npm run build --prefix "$root"
-npm run build:lambda --workspace backend --prefix "$root"
+cd "$root"
+npm run build
+npm run build:lambda --workspace backend
 
 terraform -chdir="$terraform_dir" init
 terraform -chdir="$terraform_dir" apply

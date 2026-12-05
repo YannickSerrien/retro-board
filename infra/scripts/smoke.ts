@@ -35,7 +35,7 @@ function readTargets(): Targets {
     cwd: terraformDirectory,
     env: {
       ...process.env,
-      AWS_PROFILE: process.env['AWS_PROFILE'] ?? 'my-aws-profile',
+      AWS_PROFILE: 'my-aws-profile',
     },
   })
   const outputs = JSON.parse(output.toString()) as Record<

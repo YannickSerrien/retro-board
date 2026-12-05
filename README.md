@@ -72,7 +72,7 @@ Set `DYNAMODB_ENDPOINT` when the container is not on `http://localhost:8000`. Ea
 
 ## Deploy
 
-The stack runs in one AWS account (eu-west-1) and is reachable only from the allowed IP addresses. The scripts use the `my-aws-profile` AWS profile. Set `AWS_PROFILE` to use another one.
+The stack runs in one AWS account (eu-west-1) and is reachable only from the allowed IP addresses. The scripts always use the `my-aws-profile` AWS profile and ignore the `AWS_PROFILE` variable, so a shell that points at another account cannot deploy there by accident.
 
 1. Install Terraform 1.17.1 from https://developer.hashicorp.com/terraform/install, or with `tfenv install 1.17.1`. The version is pinned in `infra/terraform/versions.tf`.
 2. Log in: `aws sso login --profile my-aws-profile`.
