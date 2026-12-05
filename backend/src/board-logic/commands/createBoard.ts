@@ -23,6 +23,7 @@ export function createBoard(
         title: column.title,
       })),
       cards: [],
+      participants: [],
     },
     [],
   )

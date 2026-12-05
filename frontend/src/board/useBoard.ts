@@ -6,6 +6,10 @@ import type {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BoardConnection } from '../boardConnection.ts'
 import { applyEvent } from './events/applyEvent.ts'
+import {
+  readParticipantIdentity,
+  saveParticipantIdentity,
+} from './participantIdentityStorage.ts'
 
 interface BoardView {
   snapshot: Snapshot | undefined
@@ -19,10 +23,16 @@ export function useBoard(boardId: string) {
 
   useEffect(() => {
     const current = new BoardConnection({
-      onMessage: (message) =>
-        setView((view) => applyServerMessage(view, message)),
+      onMessage: (message) => {
+        rememberNewIdentity(boardId, message)
+        setView((view) => applyServerMessage(view, message))
+      },
     })
-    current.send({ type: 'join', boardId })
+    current.send({
+      type: 'join',
+      boardId,
+      identity: readParticipantIdentity(boardId),
+    })
     connection.current = current
     return () => current.close()
   }, [boardId])
@@ -32,7 +42,18 @@ export function useBoard(boardId: string) {
     connection.current?.send({ type: 'publishCard', columnId, text })
   }, [])
 
-  return { ...view, publishCard }
+  const renameSelf = useCallback((displayName: string) => {
+    setView((view) => ({ ...view, rejection: undefined }))
+    connection.current?.send({ type: 'renameSelf', displayName })
+  }, [])
+
+  return { ...view, publishCard, renameSelf }
+}
+
+function rememberNewIdentity(boardId: string, message: ServerMessage): void {
+  if (message.type === 'snapshot' && message.newIdentity) {
+    saveParticipantIdentity(boardId, message.newIdentity)
+  }
 }
 
 const emptyView: BoardView = { snapshot: undefined, rejection: undefined }

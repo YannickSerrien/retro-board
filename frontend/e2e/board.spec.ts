@@ -14,14 +14,9 @@ test('a card added in one browser appears in another', async ({ browser }) => {
   await expect(
     facilitator.getByRole('heading', { level: 1, name: 'Retrospective' }),
   ).toBeVisible()
-  await expect(facilitator.getByRole('heading', { level: 2 })).toHaveText([
-    'Happiness',
-    'Good',
-    'Bad',
-    'Start',
-    'Stop',
-    'Kudos',
-  ])
+  await expect(
+    facilitator.getByRole('region').getByRole('heading', { level: 2 }),
+  ).toHaveText(['Happiness', 'Good', 'Bad', 'Start', 'Stop', 'Kudos'])
 
   await participant.goto(facilitator.url())
   const good = participant.getByRole('region', { name: 'Good' })

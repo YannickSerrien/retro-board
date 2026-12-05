@@ -65,6 +65,11 @@ export class TestClient {
     return message as Extract<ServerMessage, { type: T }>
   }
 
+  /** Every message received so far, including the ones already read. */
+  allMessages(): ServerMessage[] {
+    return [...this.received]
+  }
+
   close(): void {
     this.socket.close()
   }

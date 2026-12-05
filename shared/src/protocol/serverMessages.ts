@@ -1,3 +1,4 @@
+import type { ParticipantIdentity } from '../participant.ts'
 import type { Snapshot } from '../snapshot.ts'
 import type { BoardEvent } from './events.ts'
 
@@ -8,6 +9,7 @@ export type RejectionReason =
   | 'unknownBoard'
   | 'notJoined'
   | 'unknownColumn'
+  | 'nameTaken'
   | 'busy'
 
 export interface BoardCreatedMessage {
@@ -18,6 +20,8 @@ export interface BoardCreatedMessage {
 export interface SnapshotMessage {
   type: 'snapshot'
   snapshot: Snapshot
+  /** Set only when the join created a participant. The client must store it to keep its name after a reload. */
+  newIdentity?: ParticipantIdentity
 }
 
 /** Sent only to the client whose command was rejected. */

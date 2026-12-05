@@ -1,3 +1,5 @@
+import type { Participant } from './participant.ts'
+
 export interface Column {
   id: string
   title: string
@@ -9,11 +11,16 @@ export interface Card {
   text: string
 }
 
-/** The full board state as one participant sees it. Cards are in publish order. */
+/**
+ * The full board state as one participant sees it. Cards are in publish order.
+ * The participants are those with at least one open connection.
+ */
 export interface Snapshot {
   boardId: string
   version: number
   title: string
   columns: Column[]
   cards: Card[]
+  participants: Participant[]
+  selfParticipantId: string
 }

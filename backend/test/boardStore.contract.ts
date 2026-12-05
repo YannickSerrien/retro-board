@@ -16,7 +16,14 @@ class TestClock {
 }
 
 function board(version: number, title = 'Retrospective'): BoardState {
-  return { id: 'board-1', version, title, columns: [], cards: [] }
+  return {
+    id: 'board-1',
+    version,
+    title,
+    columns: [],
+    cards: [],
+    participants: [],
+  }
 }
 
 /** Runs the board store contract against a store. The factory receives the clock the store must use for expiry. */

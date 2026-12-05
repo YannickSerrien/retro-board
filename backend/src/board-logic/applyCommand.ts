@@ -11,18 +11,19 @@ import {
 import { createBoard } from './commands/createBoard.ts'
 import { join } from './commands/join.ts'
 import { publishCard } from './commands/publishCard.ts'
+import { renameSelf } from './commands/renameSelf.ts'
 
 /** Register the handler for every new command here. */
 const boardCommandHandlers: {
   [T in BoardCommandType]: BoardCommandHandler<T>
 } = {
-  join,
   publishCard,
+  renameSelf,
 }
 
 /**
  * Applies one command to a board for a participant at a given time.
- * A command other than createBoard needs the participant ID in the context, and is rejected as notJoined without it.
+ * A command other than createBoard and join needs the participant ID in the context, and is rejected as notJoined without it.
  * Pass undefined as the board for a createBoard command, or when the board does not exist.
  * An accepted command that changes the board has the next version and the events to broadcast.
  */
@@ -33,13 +34,26 @@ export function applyCommand(
 ): CommandResult {
   if (command.type === 'createBoard') return createBoard(command, context)
   if (!board) return reject('unknownBoard')
+  if (command.type === 'join') {
+    return withNextVersion(board, join(board, command, context))
+  }
   const { participantId } = context
   if (!participantId) return reject('notJoined')
 
-  const result = applyBoardCommand(command.type, board, command, {
-    ...context,
-    participantId,
-  })
+  return withNextVersion(
+    board,
+    applyBoardCommand(command.type, board, command, {
+      ...context,
+      participantId,
+    }),
+  )
+}
+
+/** Moves a changed board to the next version. A result that kept the same board object is returned as it is. */
+function withNextVersion(
+  board: BoardState,
+  result: CommandResult,
+): CommandResult {
   return result.accepted && result.board !== board
     ? { ...result, board: { ...result.board, version: board.version + 1 } }
     : result
