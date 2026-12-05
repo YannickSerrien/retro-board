@@ -6,7 +6,7 @@ A retrospective board for the team. Participants write cards in columns. Every c
 
 - Node.js 24 (see `.nvmrc`). The backend runs its TypeScript sources with Node's built-in type stripping. Older versions do not support it.
 - npm 11 or later.
-- Terraform 1.17.1, only to deploy (see Deploy).
+- Terraform 1.17.1 and AWS CLI v2, only to deploy (see Deploy).
 - Docker, only to run the DynamoDB store tests.
 
 ## Install
@@ -38,12 +38,14 @@ Open http://localhost:5173 and create a board. Open the board URL in a second br
 | `npm run lint`             | Prettier check of the whole repository, then ESLint in every workspace |
 | `npm run format`           | Rewrites files with Prettier                                           |
 | `npm run typecheck`        | `tsc` in every workspace                                               |
-| `npm test`                 | Protocol and in-memory board store tests (Vitest)                      |
+| `npm test`                 | Protocol, Markdown export and in-memory board store tests (Vitest)     |
 | `npm run test:integration` | Board store contract tests against DynamoDB Local (see below)          |
 | `npm run test:e2e`         | Playwright test against the full local stack                           |
 | `npm run build`            | Production build of the frontend                                       |
 
 `npm run test:e2e` starts the local server and Vite itself. When they already run (for example from `npm run dev`), it reuses them.
+
+With Terraform installed, `npm run fmt:check -w infra` checks the Terraform formatting and `npm run validate -w infra` validates the configuration without a backend.
 
 ## Layout
 
@@ -75,7 +77,7 @@ Set `DYNAMODB_ENDPOINT` when the container is not on `http://localhost:8000`. Ea
 The stack runs in one AWS account (eu-west-1) and is reachable only from the allowed IP addresses. The scripts always use the `my-aws-profile` AWS profile and ignore the `AWS_PROFILE` variable, so a shell that points at another account cannot deploy there by accident.
 
 1. Install Terraform 1.17.1 from https://developer.hashicorp.com/terraform/install, or with `tfenv install 1.17.1`. The version is pinned in `infra/terraform/versions.tf`.
-2. Log in: `aws sso login --profile my-aws-profile`.
+2. Install AWS CLI v2 and log in: `aws sso login --profile my-aws-profile`. The profile must exist in your AWS configuration.
 3. Create the state bucket once per account: `npm run infra:bootstrap`. The command is safe to repeat.
 4. Deploy: `npm run deploy`. The command builds the frontend and the Lambda bundle, runs `terraform apply` (it asks for confirmation), uploads the frontend with `index.html` marked no-cache and invalidates the index page.
 5. Check the deployed stack from an allowed address: `npm run smoke`. The check confirms that the site returns 200, that a board can be created and joined through CloudFront, and that API Gateway rejects a direct connection without the secret header.
