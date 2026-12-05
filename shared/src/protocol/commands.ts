@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { OfType } from './ofType.ts'
 import { createBoardCommand } from './commands/createBoard.ts'
 import { joinCommand } from './commands/join.ts'
 import { publishCardCommand } from './commands/publishCard.ts'
@@ -14,7 +15,5 @@ export type Command = z.infer<typeof commandSchema>
 
 export type CommandType = Command['type']
 
-type CommandMap = { [C in Command as C['type']]: C }
-
-/** The command with the given type. Written as a map lookup so that registries keyed by command type type-check. */
-export type CommandOfType<T extends CommandType> = CommandMap[T]
+/** The command with the given type. */
+export type CommandOfType<T extends CommandType> = OfType<Command, T>

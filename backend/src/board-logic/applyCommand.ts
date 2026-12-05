@@ -3,8 +3,9 @@ import type { BoardState } from './boardState.ts'
 import {
   reject,
   type BoardCommandHandler,
+  type ApplyCommandContext,
+  type BoardCommandContext,
   type BoardCommandType,
-  type CommandContext,
   type CommandResult,
 } from './commandResult.ts'
 import { createBoard } from './commands/createBoard.ts'
@@ -21,18 +22,24 @@ const boardCommandHandlers: {
 
 /**
  * Applies one command to a board for a participant at a given time.
+ * A command other than createBoard needs the participant ID in the context, and is rejected as notJoined without it.
  * Pass undefined as the board for a createBoard command, or when the board does not exist.
  * An accepted command that changes the board has the next version and the events to broadcast.
  */
 export function applyCommand(
   board: BoardState | undefined,
   command: Command,
-  context: CommandContext,
+  context: ApplyCommandContext,
 ): CommandResult {
-  if (command.type === 'createBoard') return createBoard(command)
+  if (command.type === 'createBoard') return createBoard(command, context)
   if (!board) return reject('unknownBoard')
+  const { participantId } = context
+  if (!participantId) return reject('notJoined')
 
-  const result = applyBoardCommand(command.type, board, command, context)
+  const result = applyBoardCommand(command.type, board, command, {
+    ...context,
+    participantId,
+  })
   return result.accepted && result.board !== board
     ? { ...result, board: { ...result.board, version: board.version + 1 } }
     : result
@@ -42,7 +49,7 @@ function applyBoardCommand<T extends BoardCommandType>(
   type: T,
   board: BoardState,
   command: CommandOfType<T>,
-  context: CommandContext,
+  context: BoardCommandContext,
 ): CommandResult {
   const handler: BoardCommandHandler<T> = boardCommandHandlers[type]
   return handler(board, command, context)
