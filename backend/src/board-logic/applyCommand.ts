@@ -8,11 +8,16 @@ import {
   type BoardCommandType,
   type CommandResult,
 } from './commandResult.ts'
+import { addColumn } from './commands/addColumn.ts'
 import { createBoard } from './commands/createBoard.ts'
+import { deleteColumn } from './commands/deleteColumn.ts'
+import { editColumn } from './commands/editColumn.ts'
 import { join } from './commands/join.ts'
 import { ping } from './commands/ping.ts'
 import { publishCard } from './commands/publishCard.ts'
+import { renameBoard } from './commands/renameBoard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
+import { reorderColumns } from './commands/reorderColumns.ts'
 import { lockBoard, unlockBoard } from './commands/setLock.ts'
 
 /** Register the handler for every new command here. */
@@ -24,6 +29,11 @@ const boardCommandHandlers: {
   lockBoard,
   unlockBoard,
   ping,
+  addColumn,
+  editColumn,
+  reorderColumns,
+  deleteColumn,
+  renameBoard,
 }
 
 /**
@@ -36,6 +46,11 @@ const changesBoardContent: { [T in BoardCommandType]: boolean } = {
   lockBoard: false,
   unlockBoard: false,
   ping: false,
+  addColumn: true,
+  editColumn: true,
+  reorderColumns: true,
+  deleteColumn: true,
+  renameBoard: true,
 }
 
 /**

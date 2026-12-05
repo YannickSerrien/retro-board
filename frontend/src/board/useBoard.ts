@@ -57,23 +57,38 @@ export function useBoard(boardId: string) {
     if (rejoinRequested) connection.current?.send(buildJoinCommand(boardId))
   }, [boardId, rejoinRequested])
 
-  const publishCard = useCallback((columnId: string, text: string) => {
+  const sendCommand = useCallback((command: Command) => {
     setView((view) => ({ ...view, rejection: undefined }))
-    connection.current?.send({ type: 'publishCard', columnId, text })
+    connection.current?.send(command)
   }, [])
 
-  const renameSelf = useCallback((displayName: string) => {
-    setView((view) => ({ ...view, rejection: undefined }))
-    connection.current?.send({ type: 'renameSelf', displayName })
-  }, [])
+  const publishCard = useCallback(
+    (columnId: string, text: string) =>
+      sendCommand({ type: 'publishCard', columnId, text }),
+    [sendCommand],
+  )
 
-  const setLocked = useCallback((locked: boolean) => {
-    setView((view) => ({ ...view, rejection: undefined }))
-    connection.current?.send({ type: locked ? 'lockBoard' : 'unlockBoard' })
-  }, [])
+  const renameSelf = useCallback(
+    (displayName: string) => sendCommand({ type: 'renameSelf', displayName }),
+    [sendCommand],
+  )
+
+  const setLocked = useCallback(
+    (locked: boolean) =>
+      sendCommand({ type: locked ? 'lockBoard' : 'unlockBoard' }),
+    [sendCommand],
+  )
 
   const { snapshot, rejection, connected } = view
-  return { snapshot, rejection, connected, publishCard, renameSelf, setLocked }
+  return {
+    snapshot,
+    rejection,
+    connected,
+    sendCommand,
+    publishCard,
+    renameSelf,
+    setLocked,
+  }
 }
 
 function buildJoinCommand(boardId: string): Command {

@@ -1,40 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import type { TestClient } from './testClient.ts'
-import {
-  columnId,
-  createTeamBoardWithToken,
-  join,
-  joinAsFacilitator,
-  useProtocolServer,
-} from './harness.ts'
+import { join, openMeeting, useProtocolServer } from './harness.ts'
 
 const { connect } = useProtocolServer()
-
-interface Meeting {
-  boardId: string
-  facilitator: TestClient
-  participant: TestClient
-  good: string
-}
-
-/** Opens a board with a facilitator and a participant who have both joined and read every message so far. */
-async function openMeeting(): Promise<Meeting> {
-  const facilitator = await connect()
-  const participant = await connect()
-  const { boardId, facilitatorToken } =
-    await createTeamBoardWithToken(facilitator)
-  await joinAsFacilitator(facilitator, boardId, facilitatorToken)
-  const snapshot = await join(participant, boardId)
-  await facilitator.nextMessageOfType('event')
-  return { boardId, facilitator, participant, good: columnId(snapshot, 'Good') }
-}
 
 const boardLocked = { type: 'rejected', reason: 'boardLocked' }
 const notFacilitator = { type: 'rejected', reason: 'notFacilitator' }
 
 describe('locking a board', () => {
   test('the facilitator locks it and every client is told', async () => {
-    const { facilitator, participant } = await openMeeting()
+    const { facilitator, participant } = await openMeeting(connect)
 
     facilitator.send({ type: 'lockBoard' })
 
@@ -47,7 +21,7 @@ describe('locking a board', () => {
   })
 
   test('a participant cannot lock it and the board stays editable', async () => {
-    const { facilitator, participant, good } = await openMeeting()
+    const { facilitator, participant, good } = await openMeeting(connect)
 
     participant.send({ type: 'lockBoard' })
     participant.send({
@@ -63,7 +37,7 @@ describe('locking a board', () => {
   })
 
   test('a client that joins a locked board sees it as locked', async () => {
-    const { boardId, facilitator } = await openMeeting()
+    const { boardId, facilitator } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await facilitator.nextMessageOfType('event')
 
@@ -73,7 +47,7 @@ describe('locking a board', () => {
   })
 
   test('locking a locked board changes nothing', async () => {
-    const { facilitator, participant } = await openMeeting()
+    const { facilitator, participant } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await facilitator.nextMessageOfType('event')
 
@@ -94,7 +68,7 @@ describe('locking a board', () => {
 
 describe('a locked board', () => {
   test('rejects a card from a participant', async () => {
-    const { facilitator, participant, good } = await openMeeting()
+    const { facilitator, participant, good } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await participant.nextMessageOfType('event')
 
@@ -104,7 +78,7 @@ describe('a locked board', () => {
   })
 
   test('rejects a card from the facilitator too', async () => {
-    const { facilitator, good } = await openMeeting()
+    const { facilitator, good } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await facilitator.nextMessageOfType('event')
 
@@ -114,7 +88,7 @@ describe('a locked board', () => {
   })
 
   test('still lets a participant rename themselves', async () => {
-    const { facilitator, participant } = await openMeeting()
+    const { facilitator, participant } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await participant.nextMessageOfType('event')
 
@@ -126,7 +100,7 @@ describe('a locked board', () => {
   })
 
   test('cannot be unlocked by a participant', async () => {
-    const { facilitator, participant } = await openMeeting()
+    const { facilitator, participant } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await participant.nextMessageOfType('event')
 
@@ -138,7 +112,7 @@ describe('a locked board', () => {
 
 describe('unlocking a board', () => {
   test('lets cards through again and tells every client', async () => {
-    const { facilitator, participant, good } = await openMeeting()
+    const { facilitator, participant, good } = await openMeeting(connect)
     facilitator.send({ type: 'lockBoard' })
     await participant.nextMessageOfType('event')
     facilitator.send({ type: 'unlockBoard' })

@@ -1,4 +1,9 @@
+import type { BoardRenamedEvent } from './events/boardRenamed.ts'
 import type { CardPublishedEvent } from './events/cardPublished.ts'
+import type { ColumnAddedEvent } from './events/columnAdded.ts'
+import type { ColumnDeletedEvent } from './events/columnDeleted.ts'
+import type { ColumnEditedEvent } from './events/columnEdited.ts'
+import type { ColumnsReorderedEvent } from './events/columnsReordered.ts'
 import type { LockChangedEvent } from './events/lockChanged.ts'
 import type { OfType } from './ofType.ts'
 import type { ParticipantJoinedEvent } from './events/participantJoined.ts'
@@ -7,7 +12,12 @@ import type { ParticipantRenamedEvent } from './events/participantRenamed.ts'
 
 /** A change to a board that the server broadcasts to every connection on it. Register every new event here. */
 export type BoardEvent =
+  | BoardRenamedEvent
   | CardPublishedEvent
+  | ColumnAddedEvent
+  | ColumnDeletedEvent
+  | ColumnEditedEvent
+  | ColumnsReorderedEvent
   | LockChangedEvent
   | ParticipantJoinedEvent
   | ParticipantLeftEvent

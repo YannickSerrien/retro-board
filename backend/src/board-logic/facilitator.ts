@@ -1,4 +1,9 @@
 import type { BoardState } from './boardState.ts'
+import {
+  reject,
+  type BoardCommandHandler,
+  type BoardCommandType,
+} from './commandResult.ts'
 import { hashSecret } from './secretHash.ts'
 
 /**
@@ -37,4 +42,14 @@ export function makeFacilitator(
         : participant,
     ),
   }
+}
+
+/** Wraps a handler so that a participant who is not a facilitator is rejected as notFacilitator. */
+export function facilitatorOnly<T extends BoardCommandType>(
+  handler: BoardCommandHandler<T>,
+): BoardCommandHandler<T> {
+  return (board, command, context) =>
+    isFacilitator(board, context.participantId)
+      ? handler(board, command, context)
+      : reject('notFacilitator')
 }
