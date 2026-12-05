@@ -1,4 +1,4 @@
-import { teamTemplate, type Snapshot } from '@retro-board/shared'
+import type { Snapshot } from '@retro-board/shared'
 import { describe, expect, test } from 'vitest'
 import type { TestClient } from './testClient.ts'
 import {
@@ -51,8 +51,7 @@ describe('the timer of a new board', () => {
 
     const snapshot = await join(await connect(), boardId)
 
-    expect(snapshot.timer).toEqual({ durationMs: teamTemplate.timerDurationMs })
-    expect(teamTemplate.timerDurationMs).toBe(defaultDurationMs)
+    expect(snapshot.timer).toEqual({ durationMs: defaultDurationMs })
   })
 
   test('is sent with the server time', async () => {

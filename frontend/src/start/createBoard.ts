@@ -7,8 +7,11 @@ export interface CreatedBoard {
   facilitatorToken: string
 }
 
-/** Asks the server to create a board from a template. Resolves with the new board ID and its facilitator token. */
-export function createBoard(templateId: string): Promise<CreatedBoard> {
+/** Asks the server to create a board from a template, with the given title. Resolves with the new board ID and its facilitator token. */
+export function createBoard(
+  templateId: string,
+  title: string,
+): Promise<CreatedBoard> {
   return new Promise((resolve, reject) => {
     const connection = new BoardConnection({
       onMessage(message) {
@@ -27,6 +30,6 @@ export function createBoard(templateId: string): Promise<CreatedBoard> {
         reject(new Error('Could not reach the server.'))
       },
     })
-    connection.send({ type: 'createBoard', templateId })
+    connection.send({ type: 'createBoard', templateId, title })
   })
 }

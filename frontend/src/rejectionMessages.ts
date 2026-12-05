@@ -7,6 +7,7 @@ export const rejectionMessages: Record<RejectionReason, string> = {
   unknownBoard: 'This board does not exist.',
   notJoined: 'You are not on this board yet.',
   unknownColumn: 'This column does not exist.',
+  columnNotEmpty: 'This column still has cards, so it cannot be deleted.',
   notFacilitator: 'Only a facilitator can do this.',
   boardLocked: 'The board is locked. The facilitator can unlock it.',
   nameTaken: 'This name is already used on this board.',

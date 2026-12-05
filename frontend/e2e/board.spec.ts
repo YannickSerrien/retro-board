@@ -96,3 +96,43 @@ test('the timer counts down for everyone, survives a reload and signals time is 
   await facilitator.getByRole('button', { name: 'Reset timer' }).click()
   await expect(facilitator.getByRole('timer')).toHaveText('02:00')
 })
+
+test('the facilitator picks a template, names the board and edits its columns', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByLabel('Retrospective')).toBeChecked()
+  await expect(page.getByLabel('Board title')).toHaveValue('Retrospective')
+
+  await page.getByLabel('Mad Sad Glad').check()
+  await expect(page.getByLabel('Board title')).toHaveValue('Mad Sad Glad')
+  await page.getByLabel('Board title').fill('Sprint 42')
+  await page.getByRole('button', { name: 'Create board' }).click()
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sprint 42' }),
+  ).toBeVisible()
+  const columnHeadings = page.getByRole('region').getByRole('heading')
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
+
+  await page.getByLabel('New column title').fill('Ideas')
+  await page.getByRole('button', { name: 'Add column' }).click()
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad', 'Ideas'])
+
+  await page.getByRole('button', { name: 'Move Ideas left' }).click()
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Ideas', 'Glad'])
+
+  await page.getByLabel('Title of Ideas').fill('Experiments')
+  await page.getByRole('button', { name: 'Save Ideas' }).click()
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Experiments', 'Glad'])
+
+  await page.getByRole('button', { name: 'Delete Experiments' }).click()
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
+
+  const mad = page.getByRole('region', { name: 'Mad' })
+  await mad.getByLabel('New card in Mad').fill('Flaky tests')
+  await mad.getByRole('button', { name: 'Add card' }).click()
+  await page.getByRole('button', { name: 'Delete Mad' }).click()
+  await expect(page.getByRole('alert')).toContainText('still has cards')
+  await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
+})

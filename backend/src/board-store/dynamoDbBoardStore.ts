@@ -193,7 +193,7 @@ function parseBoard(item: Item): BoardState {
   return {
     participants: [],
     locked: false,
-    timer: { durationMs: teamTemplate.timerDurationMs },
+    timer: { durationMs: teamTemplate.timerDurationSeconds * 1000 },
     facilitatorTokenHash: '',
     ...stored,
   } as BoardState

@@ -4,7 +4,12 @@ import type {
   EventMessage,
   Snapshot,
 } from '@retro-board/shared'
+import { boardRenamed } from './boardRenamed.ts'
 import { cardPublished } from './cardPublished.ts'
+import { columnAdded } from './columnAdded.ts'
+import { columnDeleted } from './columnDeleted.ts'
+import { columnEdited } from './columnEdited.ts'
+import { columnsReordered } from './columnsReordered.ts'
 import { lockChanged } from './lockChanged.ts'
 import { participantJoined } from './participantJoined.ts'
 import { participantLeft } from './participantLeft.ts'
@@ -14,7 +19,12 @@ import type { EventReducer } from './eventReducer.ts'
 
 /** Register the reducer for every new event here. */
 const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
+  boardRenamed,
   cardPublished,
+  columnAdded,
+  columnDeleted,
+  columnEdited,
+  columnsReordered,
   lockChanged,
   participantJoined,
   participantLeft,

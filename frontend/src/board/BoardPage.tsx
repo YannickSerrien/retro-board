@@ -1,5 +1,8 @@
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
+import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
+import { moveColumnId } from './columnOrder.ts'
+import { ColumnControls } from './ColumnControls.tsx'
 import { ColumnView } from './ColumnView.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
@@ -11,17 +14,18 @@ export function BoardPage() {
   const {
     snapshot,
     rejection,
+    connected,
     serverClockOffsetMs,
+    sendCommand,
     publishCard,
     renameSelf,
     setLocked,
-    setTimerDuration,
-    startTimer,
-    resetTimer,
   } = useBoard(boardId)
   const rejectionAlert = rejection && (
     <p role="alert">{rejectionMessages[rejection]}</p>
   )
+
+  if (rejection === 'unknownBoard') return <BoardNotFoundPage />
 
   if (!snapshot) {
     return <main>{rejectionAlert ?? <p>Loading board…</p>}</main>
@@ -30,6 +34,11 @@ export function BoardPage() {
   return (
     <main className="board-page">
       <h1>{snapshot.title}</h1>
+      {!connected && (
+        <p role="status" className="connection-indicator">
+          Disconnected. Trying to reconnect…
+        </p>
+      )}
       {snapshot.locked && (
         <p role="status" className="lock-indicator">
           This board is locked. Nothing can be changed until the facilitator
@@ -39,7 +48,7 @@ export function BoardPage() {
       {rejectionAlert}
       <div className="board-body">
         <div className="columns">
-          {snapshot.columns.map((column) => (
+          {snapshot.columns.map((column, index) => (
             <ColumnView
               key={column.id}
               column={column}
@@ -48,6 +57,37 @@ export function BoardPage() {
               )}
               locked={snapshot.locked}
               onPublish={(text) => publishCard(column.id, text)}
+              facilitatorControls={
+                snapshot.isFacilitator && (
+                  <ColumnControls
+                    column={column}
+                    isFirst={index === 0}
+                    isLast={index === snapshot.columns.length - 1}
+                    locked={snapshot.locked}
+                    onEdit={(title, description) =>
+                      sendCommand({
+                        type: 'editColumn',
+                        columnId: column.id,
+                        title,
+                        description,
+                      })
+                    }
+                    onMove={(offset) =>
+                      sendCommand({
+                        type: 'reorderColumns',
+                        columnIds: moveColumnId(
+                          snapshot.columns.map(({ id }) => id),
+                          column.id,
+                          offset,
+                        ),
+                      })
+                    }
+                    onDelete={() =>
+                      sendCommand({ type: 'deleteColumn', columnId: column.id })
+                    }
+                  />
+                )
+              }
             />
           ))}
         </div>
@@ -55,17 +95,26 @@ export function BoardPage() {
           {snapshot.isFacilitator && (
             <FacilitatorPanel
               boardId={boardId}
+              title={snapshot.title}
               locked={snapshot.locked}
               onSetLocked={setLocked}
+              onRenameBoard={(title) =>
+                sendCommand({ type: 'renameBoard', title })
+              }
+              onAddColumn={(title, description) =>
+                sendCommand({ type: 'addColumn', title, description })
+              }
             />
           )}
           <TimerPanel
             timer={snapshot.timer}
             serverClockOffsetMs={serverClockOffsetMs}
             isFacilitator={snapshot.isFacilitator}
-            onSetDuration={setTimerDuration}
-            onStart={startTimer}
-            onReset={resetTimer}
+            onSetDuration={(durationMs) =>
+              sendCommand({ type: 'setTimerDuration', durationMs })
+            }
+            onStart={() => sendCommand({ type: 'startTimer' })}
+            onReset={() => sendCommand({ type: 'resetTimer' })}
           />
           <ParticipantsPanel
             participants={snapshot.participants}

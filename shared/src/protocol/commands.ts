@@ -1,10 +1,16 @@
 import { z } from 'zod'
 import type { OfType } from './ofType.ts'
+import { addColumnCommand } from './commands/addColumn.ts'
 import { createBoardCommand } from './commands/createBoard.ts'
+import { deleteColumnCommand } from './commands/deleteColumn.ts'
+import { editColumnCommand } from './commands/editColumn.ts'
 import { joinCommand } from './commands/join.ts'
 import { lockBoardCommand } from './commands/lockBoard.ts'
+import { pingCommand } from './commands/ping.ts'
 import { publishCardCommand } from './commands/publishCard.ts'
+import { renameBoardCommand } from './commands/renameBoard.ts'
 import { renameSelfCommand } from './commands/renameSelf.ts'
+import { reorderColumnsCommand } from './commands/reorderColumns.ts'
 import { resetTimerCommand } from './commands/resetTimer.ts'
 import { setTimerDurationCommand } from './commands/setTimerDuration.ts'
 import { startTimerCommand } from './commands/startTimer.ts'
@@ -18,6 +24,12 @@ export const commandSchema = z.discriminatedUnion('type', [
   renameSelfCommand,
   lockBoardCommand,
   unlockBoardCommand,
+  pingCommand,
+  addColumnCommand,
+  editColumnCommand,
+  reorderColumnsCommand,
+  deleteColumnCommand,
+  renameBoardCommand,
   setTimerDurationCommand,
   startTimerCommand,
   resetTimerCommand,
