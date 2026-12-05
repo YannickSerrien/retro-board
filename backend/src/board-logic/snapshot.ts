@@ -35,7 +35,12 @@ export function toSnapshot(
 
 /** Copies only the card fields that every participant may see. */
 export function toPublicCard(card: StoredCard): Card {
-  return { id: card.id, columnId: card.columnId, text: card.text }
+  return {
+    id: card.id,
+    columnId: card.columnId,
+    text: card.text,
+    colour: card.colour,
+  }
 }
 
 /** Copies only the participant fields that every participant may see. */

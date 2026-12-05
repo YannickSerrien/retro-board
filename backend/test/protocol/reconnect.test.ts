@@ -18,7 +18,7 @@ async function publishCard(
   column: string,
   text: string,
 ): Promise<EventMessage> {
-  client.send({ type: 'publishCard', columnId: column, text })
+  client.send({ type: 'publishCard', columnId: column, texts: [text] })
   return client.nextMessageOfType('event')
 }
 

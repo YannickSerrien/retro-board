@@ -12,6 +12,8 @@ export interface Card {
   id: string
   columnId: string
   text: string
+  /** One of the card colours, as a CSS hex value. */
+  colour: string
 }
 
 /** What a person writes about an agreed follow-up. The owner is free text. The due date is a calendar date written as YYYY-MM-DD. */

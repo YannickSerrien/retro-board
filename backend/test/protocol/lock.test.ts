@@ -27,7 +27,7 @@ describe('locking a board', () => {
     participant.send({
       type: 'publishCard',
       columnId: good,
-      text: 'Still open',
+      texts: ['Still open'],
     })
 
     expect(await participant.nextMessage()).toEqual(notFacilitator)
@@ -72,7 +72,11 @@ describe('a locked board', () => {
     facilitator.send({ type: 'lockBoard' })
     await participant.nextMessageOfType('event')
 
-    participant.send({ type: 'publishCard', columnId: good, text: 'Too late' })
+    participant.send({
+      type: 'publishCard',
+      columnId: good,
+      texts: ['Too late'],
+    })
 
     expect(await participant.nextMessage()).toEqual(boardLocked)
   })
@@ -82,7 +86,11 @@ describe('a locked board', () => {
     facilitator.send({ type: 'lockBoard' })
     await facilitator.nextMessageOfType('event')
 
-    facilitator.send({ type: 'publishCard', columnId: good, text: 'Too late' })
+    facilitator.send({
+      type: 'publishCard',
+      columnId: good,
+      texts: ['Too late'],
+    })
 
     expect(await facilitator.nextMessage()).toEqual(boardLocked)
   })
@@ -123,7 +131,7 @@ describe('unlocking a board', () => {
     participant.send({
       type: 'publishCard',
       columnId: good,
-      text: 'Welcome back',
+      texts: ['Welcome back'],
     })
 
     expect(await participant.nextMessage()).toMatchObject({

@@ -18,7 +18,7 @@ export function BoardPage() {
     connected,
     serverClockOffsetMs,
     sendCommand,
-    publishCard,
+    publishCards,
     renameSelf,
     setLocked,
   } = useBoard(boardId)
@@ -52,12 +52,13 @@ export function BoardPage() {
           {snapshot.columns.map((column, index) => (
             <ColumnView
               key={column.id}
+              boardId={boardId}
               column={column}
               cards={snapshot.cards.filter(
                 (card) => card.columnId === column.id,
               )}
               locked={snapshot.locked}
-              onPublish={(text) => publishCard(column.id, text)}
+              onPublish={(texts) => publishCards(column.id, texts)}
               facilitatorControls={
                 snapshot.isFacilitator && (
                   <ColumnControls

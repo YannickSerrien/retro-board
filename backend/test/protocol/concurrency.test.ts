@@ -24,8 +24,8 @@ describe('two commands at the same moment', () => {
     const good = columnId(snapshot, 'Good')
 
     racing.holdNextLoads(2)
-    alice.send({ type: 'publishCard', columnId: good, text: 'From Alice' })
-    bob.send({ type: 'publishCard', columnId: good, text: 'From Bob' })
+    alice.send({ type: 'publishCard', columnId: good, texts: ['From Alice'] })
+    bob.send({ type: 'publishCard', columnId: good, texts: ['From Bob'] })
 
     const seenByAlice = [
       await alice.nextMessageOfType('event'),
@@ -73,7 +73,11 @@ describe('a save that loses the version check', () => {
     const good = columnId(snapshot, 'Good')
 
     racing.conflictNextSaves(3)
-    client.send({ type: 'publishCard', columnId: good, text: 'Gets through' })
+    client.send({
+      type: 'publishCard',
+      columnId: good,
+      texts: ['Gets through'],
+    })
 
     expect(await client.nextMessage()).toMatchObject({
       type: 'event',
@@ -88,7 +92,7 @@ describe('a save that loses the version check', () => {
     const good = columnId(snapshot, 'Good')
 
     racing.conflictNextSaves(4)
-    client.send({ type: 'publishCard', columnId: good, text: 'Too late' })
+    client.send({ type: 'publishCard', columnId: good, texts: ['Too late'] })
 
     expect(await client.nextMessage()).toEqual({
       type: 'rejected',

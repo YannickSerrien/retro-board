@@ -170,7 +170,11 @@ describe('deleting a column', () => {
   test('a column that still has a card is rejected and stays on the board', async () => {
     const { boardId, facilitator, participant, good } =
       await openMeeting(connect)
-    participant.send({ type: 'publishCard', columnId: good, text: 'Keep me' })
+    participant.send({
+      type: 'publishCard',
+      columnId: good,
+      texts: ['Keep me'],
+    })
     await participant.nextMessageOfType('event')
     await facilitator.nextMessageOfType('event')
 

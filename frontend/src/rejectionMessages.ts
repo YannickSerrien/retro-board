@@ -1,4 +1,4 @@
-import type { RejectionReason } from '@retro-board/shared'
+import { limits, type RejectionReason } from '@retro-board/shared'
 
 /** The text shown to a participant when the server rejects their command. */
 export const rejectionMessages: Record<RejectionReason, string> = {
@@ -13,5 +13,6 @@ export const rejectionMessages: Record<RejectionReason, string> = {
   boardLocked: 'The board is locked. The facilitator can unlock it.',
   nameTaken: 'This name is already used on this board.',
   limitReached: 'This board has reached one of its size limits.',
+  textTooLong: `A card can hold at most ${limits.cardText} characters.`,
   busy: 'The board is busy. Try again.',
 }

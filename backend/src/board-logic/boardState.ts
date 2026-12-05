@@ -5,6 +5,7 @@ export interface StoredCard {
   id: string
   columnId: string
   text: string
+  colour: string
 }
 
 /** A participant as stored. The secret hash must never reach a client. */

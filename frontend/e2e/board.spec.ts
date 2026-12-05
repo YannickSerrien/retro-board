@@ -4,6 +4,18 @@ function cardsIn(page: Page, columnTitle: string) {
   return page.getByRole('region', { name: columnTitle }).getByRole('listitem')
 }
 
+function draftsIn(page: Page, columnTitle: string) {
+  return page
+    .getByRole('region', { name: columnTitle })
+    .getByRole('group', { name: `Your drafts in ${columnTitle}` })
+}
+
+async function saveDraft(page: Page, columnTitle: string, text: string) {
+  const input = page.getByLabel(`New draft in ${columnTitle}`)
+  await input.fill(text)
+  await input.press('Enter')
+}
+
 test('a board is shared by link, shows cards live and can be locked', async ({
   browser,
 }) => {
@@ -37,9 +49,13 @@ test('a board is shared by link, shows cards live and can be locked', async ({
     participant.getByRole('button', { name: 'Lock board' }),
   ).toHaveCount(0)
   const good = participant.getByRole('region', { name: 'Good' })
-  await good.getByLabel('New card in Good').fill('Fast reviews')
-  await good.getByRole('button', { name: 'Add card' }).click()
+  await saveDraft(participant, 'Good', 'Fast reviews')
 
+  await expect(draftsIn(participant, 'Good')).toContainText('Fast reviews')
+  await expect(cardsIn(facilitator, 'Good')).toHaveCount(0)
+  await good.getByRole('button', { name: 'Publish draft' }).click()
+
+  await expect(draftsIn(participant, 'Good')).not.toContainText('Fast reviews')
   await expect(cardsIn(participant, 'Good')).toHaveText(['Fast reviews'])
   await expect(cardsIn(facilitator, 'Good')).toHaveText(['Fast reviews'])
 
@@ -52,13 +68,73 @@ test('a board is shared by link, shows cards live and can be locked', async ({
   await facilitator.getByRole('button', { name: 'Lock board' }).click()
 
   await expect(participant.getByRole('status')).toContainText('locked')
-  await expect(good.getByLabel('New card in Good')).toBeDisabled()
-  await expect(good.getByRole('button', { name: 'Add card' })).toBeDisabled()
+  await saveDraft(participant, 'Good', 'Too late')
+  await expect(
+    good.getByRole('button', { name: 'Publish draft: Too late' }),
+  ).toBeDisabled()
+  await expect(good.getByRole('button', { name: 'Publish all' })).toBeDisabled()
   await expect(cardsIn(participant, 'Good')).toHaveText(['Fast reviews'])
 
   await coFacilitator.getByRole('button', { name: 'Unlock board' }).click()
 
-  await expect(good.getByLabel('New card in Good')).toBeEnabled()
+  await expect(
+    good.getByRole('button', { name: 'Publish draft: Too late' }),
+  ).toBeEnabled()
+})
+
+test('drafts are private, survive a reload and publish one by one or all at once', async ({
+  browser,
+}) => {
+  const author = await (await browser.newContext()).newPage()
+  const reader = await (await browser.newContext()).newPage()
+  await author.goto('/')
+  await author.getByRole('button', { name: 'Create board' }).click()
+  await reader.goto(await author.getByLabel('Participant link').inputValue())
+  await expect(reader.getByLabel('New draft in Good')).toBeVisible()
+
+  await saveDraft(author, 'Good', 'First')
+  await saveDraft(author, 'Good', 'Second')
+  await saveDraft(author, 'Good', 'Third')
+  await saveDraft(author, 'Bad', 'Other column')
+  await author.reload()
+
+  await expect(draftsIn(author, 'Good')).toContainText('First')
+  await expect(draftsIn(author, 'Good')).toContainText('Third')
+  await expect(draftsIn(author, 'Bad')).toContainText('Other column')
+  await expect(draftsIn(reader, 'Good')).not.toContainText('First')
+
+  await author.getByRole('button', { name: 'Publish draft: Second' }).click()
+  await expect(cardsIn(reader, 'Good')).toHaveText(['Second'])
+  await expect(draftsIn(author, 'Good')).not.toContainText('Second')
+
+  await author
+    .getByRole('region', { name: 'Good' })
+    .getByRole('button', { name: 'Publish all' })
+    .click()
+  await expect(cardsIn(reader, 'Good')).toHaveText(['Second', 'First', 'Third'])
+  await expect(cardsIn(author, 'Good')).toHaveText(['Second', 'First', 'Third'])
+  await expect(draftsIn(author, 'Good')).not.toContainText('First')
+  await expect(draftsIn(author, 'Bad')).toContainText('Other column')
+  await expect(cardsIn(reader, 'Bad')).toHaveCount(0)
+})
+
+test('card text shows emoji shortcodes, never renders HTML and refuses a text over the limit', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Create board' }).click()
+  await expect(page.getByLabel('New draft in Good')).toBeVisible()
+
+  await saveDraft(page, 'Good', 'a'.repeat(281))
+  await expect(page.getByRole('alert')).toContainText('280 characters')
+  await expect(draftsIn(page, 'Good')).not.toContainText('aaaa')
+
+  await saveDraft(page, 'Good', 'Ship it :rocket: <b>bold</b>')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Publish draft/ }).click()
+
+  await expect(cardsIn(page, 'Good')).toHaveText(['Ship it 🚀 <b>bold</b>'])
+  await expect(page.locator('.card b')).toHaveCount(0)
 })
 
 test('the timer counts down for everyone, survives a reload and signals time is up', async ({
@@ -130,8 +206,9 @@ test('the facilitator picks a template, names the board and edits its columns', 
   await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
 
   const mad = page.getByRole('region', { name: 'Mad' })
-  await mad.getByLabel('New card in Mad').fill('Flaky tests')
-  await mad.getByRole('button', { name: 'Add card' }).click()
+  await saveDraft(page, 'Mad', 'Flaky tests')
+  await mad.getByRole('button', { name: 'Publish draft' }).click()
+  await expect(cardsIn(page, 'Mad')).toHaveText(['Flaky tests'])
   await page.getByRole('button', { name: 'Delete Mad' }).click()
   await expect(page.getByRole('alert')).toContainText('still has cards')
   await expect(columnHeadings).toHaveText(['Mad', 'Sad', 'Glad'])
