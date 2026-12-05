@@ -23,4 +23,8 @@ export interface Snapshot {
   cards: Card[]
   participants: Participant[]
   selfParticipantId: string
+  /** True while the facilitator has locked the board. */
+  locked: boolean
+  /** True when the viewer may use facilitator-only commands. */
+  isFacilitator: boolean
 }

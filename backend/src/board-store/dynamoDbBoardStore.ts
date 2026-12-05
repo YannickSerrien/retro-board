@@ -187,9 +187,14 @@ function connectionKey(connectionId: string): string {
 }
 
 function parseBoard(item: Item): BoardState {
-  // boards saved before participants existed lack the field
+  // boards saved before a field existed lack it
   const stored = JSON.parse(item['board']?.S ?? '') as Partial<BoardState>
-  return { participants: [], ...stored } as BoardState
+  return {
+    participants: [],
+    locked: false,
+    facilitatorTokenHash: '',
+    ...stored,
+  } as BoardState
 }
 
 function parseConnection(item: Item): Connection {

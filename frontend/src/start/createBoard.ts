@@ -1,12 +1,23 @@
 import { BoardConnection } from '../boardConnection.ts'
 import { rejectionMessages } from '../rejectionMessages.ts'
 
-/** Asks the server to create a board from a template. Resolves with the new board ID. */
-export function createBoard(templateId: string): Promise<string> {
+/** The board a create request made, and the token that makes its holder a facilitator. */
+export interface CreatedBoard {
+  boardId: string
+  facilitatorToken: string
+}
+
+/** Asks the server to create a board from a template. Resolves with the new board ID and its facilitator token. */
+export function createBoard(templateId: string): Promise<CreatedBoard> {
   return new Promise((resolve, reject) => {
     const connection = new BoardConnection({
       onMessage(message) {
-        if (message.type === 'boardCreated') resolve(message.boardId)
+        if (message.type === 'boardCreated') {
+          resolve({
+            boardId: message.boardId,
+            facilitatorToken: message.facilitatorToken,
+          })
+        }
         if (message.type === 'rejected') {
           reject(new Error(rejectionMessages[message.reason]))
         }

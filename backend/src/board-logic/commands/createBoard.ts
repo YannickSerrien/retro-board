@@ -1,10 +1,11 @@
 import { findTemplate, type CommandOfType } from '@retro-board/shared'
 import {
-  accept,
+  acceptCreated,
   reject,
   type CommandContext,
   type CommandResult,
 } from '../commandResult.ts'
+import { hashSecret } from '../secretHash.ts'
 
 export function createBoard(
   command: CommandOfType<'createBoard'>,
@@ -13,11 +14,14 @@ export function createBoard(
   const template = findTemplate(command.templateId)
   if (!template) return reject('unknownTemplate')
 
-  return accept(
+  const facilitatorToken = newId()
+  return acceptCreated(
     {
       id: newId(),
       version: 1,
+      facilitatorTokenHash: hashSecret(facilitatorToken),
       title: template.title,
+      locked: false,
       columns: template.columns.map((column) => ({
         id: newId(),
         title: column.title,
@@ -25,6 +29,6 @@ export function createBoard(
       cards: [],
       participants: [],
     },
-    [],
+    facilitatorToken,
   )
 }

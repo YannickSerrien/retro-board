@@ -12,6 +12,7 @@ import { createBoard } from './commands/createBoard.ts'
 import { join } from './commands/join.ts'
 import { publishCard } from './commands/publishCard.ts'
 import { renameSelf } from './commands/renameSelf.ts'
+import { lockBoard, unlockBoard } from './commands/setLock.ts'
 
 /** Register the handler for every new command here. */
 const boardCommandHandlers: {
@@ -19,6 +20,19 @@ const boardCommandHandlers: {
 } = {
   publishCard,
   renameSelf,
+  lockBoard,
+  unlockBoard,
+}
+
+/**
+ * Register every new command here too, and say whether it changes cards, columns, the board title or action points.
+ * A board lock rejects the commands marked true for everyone, including the facilitator.
+ */
+const changesBoardContent: { [T in BoardCommandType]: boolean } = {
+  publishCard: true,
+  renameSelf: false,
+  lockBoard: false,
+  unlockBoard: false,
 }
 
 /**
@@ -39,6 +53,9 @@ export function applyCommand(
   }
   const { participantId } = context
   if (!participantId) return reject('notJoined')
+  if (board.locked && changesBoardContent[command.type]) {
+    return reject('boardLocked')
+  }
 
   return withNextVersion(
     board,

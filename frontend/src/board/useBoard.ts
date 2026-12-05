@@ -7,6 +7,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BoardConnection } from '../boardConnection.ts'
 import { applyEvent } from './events/applyEvent.ts'
 import {
+  moveFacilitatorTokenFromUrlToStorage,
+  readFacilitatorToken,
+} from './facilitatorTokenStorage.ts'
+import {
   readParticipantIdentity,
   saveParticipantIdentity,
 } from './participantIdentityStorage.ts'
@@ -22,6 +26,8 @@ export function useBoard(boardId: string) {
   const connection = useRef<BoardConnection>(undefined)
 
   useEffect(() => {
+    // the join below reads the token from storage, so the move must come first
+    moveFacilitatorTokenFromUrlToStorage(boardId)
     const current = new BoardConnection({
       onMessage: (message) => {
         rememberNewIdentity(boardId, message)
@@ -32,6 +38,7 @@ export function useBoard(boardId: string) {
       type: 'join',
       boardId,
       identity: readParticipantIdentity(boardId),
+      facilitatorToken: readFacilitatorToken(boardId),
     })
     connection.current = current
     return () => current.close()
@@ -47,7 +54,12 @@ export function useBoard(boardId: string) {
     connection.current?.send({ type: 'renameSelf', displayName })
   }, [])
 
-  return { ...view, publishCard, renameSelf }
+  const setLocked = useCallback((locked: boolean) => {
+    setView((view) => ({ ...view, rejection: undefined }))
+    connection.current?.send({ type: locked ? 'lockBoard' : 'unlockBoard' })
+  }, [])
+
+  return { ...view, publishCard, renameSelf, setLocked }
 }
 
 function rememberNewIdentity(boardId: string, message: ServerMessage): void {

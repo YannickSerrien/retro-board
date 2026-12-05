@@ -5,6 +5,7 @@ import type {
   Snapshot,
 } from '@retro-board/shared'
 import { cardPublished } from './cardPublished.ts'
+import { lockChanged } from './lockChanged.ts'
 import { participantJoined } from './participantJoined.ts'
 import { participantLeft } from './participantLeft.ts'
 import { participantRenamed } from './participantRenamed.ts'
@@ -13,6 +14,7 @@ import type { EventReducer } from './eventReducer.ts'
 /** Register the reducer for every new event here. */
 const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   cardPublished,
+  lockChanged,
   participantJoined,
   participantLeft,
   participantRenamed,

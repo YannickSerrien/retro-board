@@ -19,7 +19,9 @@ function board(version: number, title = 'Retrospective'): BoardState {
   return {
     id: 'board-1',
     version,
+    facilitatorTokenHash: 'token-hash',
     title,
+    locked: false,
     columns: [],
     cards: [],
     participants: [],
