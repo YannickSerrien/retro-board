@@ -1,4 +1,3 @@
-import { newId } from '../../ids.ts'
 import type { StoredCard } from '../boardState.ts'
 import { accept, reject, type BoardCommandHandler } from '../commandResult.ts'
 import { toPublicCard } from '../snapshot.ts'
@@ -6,6 +5,7 @@ import { toPublicCard } from '../snapshot.ts'
 export const publishCard: BoardCommandHandler<'publishCard'> = (
   board,
   command,
+  { newId },
 ) => {
   if (!board.columns.some((column) => column.id === command.columnId)) {
     return reject('unknownColumn')

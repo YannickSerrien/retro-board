@@ -1,9 +1,14 @@
 import { findTemplate, type CommandOfType } from '@retro-board/shared'
-import { newId } from '../../ids.ts'
-import { accept, reject, type CommandResult } from '../commandResult.ts'
+import {
+  accept,
+  reject,
+  type CommandContext,
+  type CommandResult,
+} from '../commandResult.ts'
 
 export function createBoard(
   command: CommandOfType<'createBoard'>,
+  { newId }: CommandContext,
 ): CommandResult {
   const template = findTemplate(command.templateId)
   if (!template) return reject('unknownTemplate')
