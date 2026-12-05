@@ -33,7 +33,7 @@ async function openMeetingWithCard(): Promise<CardMeeting> {
   await facilitator.nextMessageOfType('event')
   await participant.nextMessageOfType('event')
 
-  participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+  participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
   const published = await participant.nextMessageOfType('event')
   await facilitator.nextMessageOfType('event')
   await other.nextMessageOfType('event')

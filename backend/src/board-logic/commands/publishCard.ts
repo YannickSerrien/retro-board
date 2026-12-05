@@ -1,8 +1,13 @@
-import { cardColours, type CardColour } from '@retro-board/shared'
+import { cardColours, limits } from '@retro-board/shared'
 import type { StoredCard } from '../boardState.ts'
 import { accept, reject, type BoardCommandHandler } from '../commandResult.ts'
+import { pickFrom } from '../pickFrom.ts'
 import { toCard } from '../snapshot.ts'
 
+/**
+ * Appends the cards to the column in the order given. Each card gets a random colour from the palette.
+ * Rejects the whole command when a text is over the length limit or the cards would pass the limit per board.
+ */
 export const publishCard: BoardCommandHandler<'publishCard'> = (
   board,
   command,
@@ -11,23 +16,26 @@ export const publishCard: BoardCommandHandler<'publishCard'> = (
   if (!board.columns.some((column) => column.id === command.columnId)) {
     return reject('unknownColumn')
   }
+  if (command.texts.some((text) => text.length > limits.cardText)) {
+    return reject('textTooLong')
+  }
+  if (board.cards.length + command.texts.length > limits.cardsPerBoard) {
+    return reject('limitReached')
+  }
 
-  const card: StoredCard = {
+  const cards: StoredCard[] = command.texts.map((text) => ({
     id: newId(),
     columnId: command.columnId,
-    text: command.text,
-    colour: pickCardColour(random),
+    text,
+    colour: pickFrom(cardColours, random),
     authorId: participantId,
-  }
-  const published = { ...board, cards: [...board.cards, card] }
-  return accept(published, [
-    { type: 'cardPublished', card: toCard(published, card, participantId) },
-  ])
-}
-
-/** Picks one colour of the palette. The number from random decides which one. */
-function pickCardColour(random: () => number): CardColour {
-  const colour = cardColours[Math.floor(random() * cardColours.length)]
-  if (!colour) throw new Error('the card colour palette is empty')
-  return colour
+  }))
+  const published = { ...board, cards: [...board.cards, ...cards] }
+  return accept(
+    published,
+    cards.map((card) => ({
+      type: 'cardPublished',
+      card: toCard(published, card, participantId),
+    })),
+  )
 }

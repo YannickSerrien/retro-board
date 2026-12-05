@@ -57,7 +57,7 @@ describe('cards on an anonymous board', () => {
   test('a published card reaches another client without its author and not as theirs', async () => {
     const { participant, facilitator, good } = await openMeeting(connect)
 
-    participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
 
     const { event } = await facilitator.nextMessageOfType('event')
     if (event.type !== 'cardPublished') throw new Error('no card was published')
@@ -72,7 +72,7 @@ describe('cards on an anonymous board', () => {
   test('the author receives the card flagged as their own, still without a name', async () => {
     const { participant, good } = await openMeeting(connect)
 
-    participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
 
     const { event } = await participant.nextMessageOfType('event')
     if (event.type !== 'cardPublished') throw new Error('no card was published')
@@ -89,7 +89,7 @@ describe('cards on an anonymous board', () => {
       await openMeeting(connect)
     const authorId = snapshot.selfParticipantId
     const authorName = selfName(snapshot)
-    participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
     await facilitator.nextMessageOfType('event')
 
     const latecomer = await connect()
@@ -113,8 +113,8 @@ describe('cards on an anonymous board', () => {
     await join(other, boardId)
     await author.nextMessageOfType('event')
     const good = columnId(snapshot, 'Good')
-    author.send({ type: 'publishCard', columnId: good, text: 'Mine' })
-    other.send({ type: 'publishCard', columnId: good, text: 'Theirs' })
+    author.send({ type: 'publishCard', columnId: good, texts: ['Mine'] })
+    other.send({ type: 'publishCard', columnId: good, texts: ['Theirs'] })
     await author.nextMessageOfType('event')
     await author.nextMessageOfType('event')
 
@@ -136,7 +136,7 @@ describe('cards on a board that is not anonymous', () => {
       { anonymous: false },
     )
 
-    participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
 
     const expected = {
       type: 'cardPublished',
@@ -156,7 +156,7 @@ describe('cards on a board that is not anonymous', () => {
       connect,
       { anonymous: false },
     )
-    participant.send({ type: 'publishCard', columnId: good, text: 'Fast' })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Fast'] })
     await facilitator.nextMessageOfType('event')
     participant.send({ type: 'renameSelf', displayName: 'Yannick' })
     await facilitator.nextMessageOfType('event')

@@ -1,4 +1,3 @@
-import type { CardColour } from './cardColours.ts'
 import type { Participant } from './participant.ts'
 import type { TimerState } from './timer.ts'
 
@@ -14,7 +13,8 @@ export interface Card {
   id: string
   columnId: string
   text: string
-  colour: CardColour
+  /** One of the card colours, as a CSS hex value. */
+  colour: string
   /** True when the viewer wrote the card. */
   own: boolean
   /** The author's current display name. Set only on a board that is not anonymous. */

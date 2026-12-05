@@ -1,3 +1,5 @@
+import { pickFrom } from './pickFrom.ts'
+
 const adjectives = [
   'Bouncy',
   'Brave',
@@ -106,11 +108,4 @@ function allFunnyNames(): string[] {
   return adjectives.flatMap((adjective) =>
     animals.map((animal) => `${adjective} ${animal}`),
   )
-}
-
-/** Returns one item, chosen by a random number from 0 up to, but not including, 1. */
-function pickFrom<T>(items: T[], random: () => number): T {
-  const item = items[Math.floor(random() * items.length)]
-  if (item === undefined) throw new Error('cannot pick from an empty list')
-  return item
 }

@@ -17,6 +17,7 @@ export type RejectionReason =
   | 'boardLocked'
   | 'nameTaken'
   | 'limitReached'
+  | 'textTooLong'
   | 'busy'
 
 export interface BoardCreatedMessage {

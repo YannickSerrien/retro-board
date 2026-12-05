@@ -5,6 +5,7 @@ import {
   type CardColour,
 } from '@retro-board/shared'
 import { useState, type FormEvent } from 'react'
+import { replaceEmojiShortcodes } from './emojiShortcodes.ts'
 
 /** What a participant may do to a card. Each callback receives the ID of the card. */
 export interface CardActions {
@@ -44,7 +45,7 @@ export function CardView({
         />
       ) : (
         <>
-          <span className="card-text">{card.text}</span>
+          <span className="card-text">{replaceEmojiShortcodes(card.text)}</span>
           {card.authorName && (
             <span className="card-author">{card.authorName}</span>
           )}

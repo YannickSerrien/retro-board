@@ -1,13 +1,14 @@
-/** The pastel colours a card can have. */
+/** The pastel colours a new card can get, as CSS hex values. */
 export const cardColours = [
+  '#fff8c5',
   '#ffd6e0',
-  '#ffe5b4',
-  '#fff5ba',
-  '#d4f4dd',
-  '#c9efe9',
-  '#cfe4ff',
-  '#e3d7ff',
-  '#f5d5f2',
+  '#ffe0c2',
+  '#d8f5d0',
+  '#cdeffa',
+  '#dcd6f7',
+  '#f6d6f4',
+  '#d3f0e6',
 ] as const
 
+/** One colour of the palette. */
 export type CardColour = (typeof cardColours)[number]

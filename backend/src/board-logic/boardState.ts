@@ -1,16 +1,12 @@
-import type {
-  ActionPoint,
-  CardColour,
-  Column,
-  TimerState,
-} from '@retro-board/shared'
+import type { ActionPoint, Column, TimerState } from '@retro-board/shared'
 
 /** A published card as stored. It may hold data that participants must not see. */
 export interface StoredCard {
   id: string
   columnId: string
   text: string
-  colour: CardColour
+  /** One of the card colours, as a CSS hex value. */
+  colour: string
   /** The ID of the participant who published the card. Clients see it only as an own-card flag, or as the author's display name. */
   authorId: string
 }

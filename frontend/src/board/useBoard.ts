@@ -65,9 +65,9 @@ export function useBoard(boardId: string) {
     connection.current?.send(command)
   }, [])
 
-  const publishCard = useCallback(
-    (columnId: string, text: string) =>
-      sendCommand({ type: 'publishCard', columnId, text }),
+  const publishCards = useCallback(
+    (columnId: string, texts: string[]) =>
+      sendCommand({ type: 'publishCard', columnId, texts }),
     [sendCommand],
   )
 
@@ -89,7 +89,7 @@ export function useBoard(boardId: string) {
     connected,
     serverClockOffsetMs,
     sendCommand,
-    publishCard,
+    publishCards,
     renameSelf,
     setLocked,
   }
