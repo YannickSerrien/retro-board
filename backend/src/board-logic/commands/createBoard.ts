@@ -21,6 +21,7 @@ export function createBoard(
       version: 1,
       facilitatorTokenHash: hashSecret(facilitatorToken),
       title: command.title ?? template.title,
+      anonymous: command.anonymous ?? template.anonymousByDefault,
       locked: false,
       timer: { durationMs: template.timerDurationSeconds * 1000 },
       columns: template.columns.map((column) => ({

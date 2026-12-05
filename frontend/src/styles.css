@@ -51,6 +51,41 @@ main {
   overflow-wrap: anywhere;
 }
 
+.card-text {
+  display: block;
+}
+
+.card-author {
+  display: block;
+  font-size: 0.8rem;
+  color: #57606a;
+}
+
+.card-buttons,
+.card-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-colour {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #57606a;
+  border-radius: 50%;
+}
+
+.card-colour[aria-pressed='true'] {
+  outline: 2px solid #1f2328;
+}
+
 .drafts form {
   display: flex;
 }

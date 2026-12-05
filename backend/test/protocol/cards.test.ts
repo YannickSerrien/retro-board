@@ -185,7 +185,9 @@ describe('the colour of a card', () => {
 
     const snapshot = await join(await connect(), boardId)
 
-    expect(snapshot.cards).toEqual(published)
+    expect(snapshot.cards).toEqual(
+      published.map((card) => ({ ...card, own: false })),
+    )
   })
 })
 

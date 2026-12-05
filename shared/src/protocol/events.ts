@@ -2,7 +2,10 @@ import type { ActionPointAddedEvent } from './events/actionPointAdded.ts'
 import type { ActionPointDeletedEvent } from './events/actionPointDeleted.ts'
 import type { ActionPointEditedEvent } from './events/actionPointEdited.ts'
 import type { BoardRenamedEvent } from './events/boardRenamed.ts'
+import type { CardDeletedEvent } from './events/cardDeleted.ts'
+import type { CardEditedEvent } from './events/cardEdited.ts'
 import type { CardPublishedEvent } from './events/cardPublished.ts'
+import type { CardRecolouredEvent } from './events/cardRecoloured.ts'
 import type { ColumnAddedEvent } from './events/columnAdded.ts'
 import type { ColumnDeletedEvent } from './events/columnDeleted.ts'
 import type { ColumnEditedEvent } from './events/columnEdited.ts'
@@ -18,6 +21,9 @@ import type { TimerChangedEvent } from './events/timerChanged.ts'
 export type BoardEvent =
   | BoardRenamedEvent
   | CardPublishedEvent
+  | CardEditedEvent
+  | CardRecolouredEvent
+  | CardDeletedEvent
   | ColumnAddedEvent
   | ColumnDeletedEvent
   | ColumnEditedEvent

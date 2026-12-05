@@ -8,12 +8,17 @@ export interface Column {
   description: string
 }
 
+/** A published card as one viewer sees it. A card never carries its author's ID. */
 export interface Card {
   id: string
   columnId: string
   text: string
   /** One of the card colours, as a CSS hex value. */
   colour: string
+  /** True when the viewer wrote the card. */
+  own: boolean
+  /** The author's current display name. Set only on a board that is not anonymous. */
+  authorName?: string
 }
 
 /** What a person writes about an agreed follow-up. The owner is free text. The due date is a calendar date written as YYYY-MM-DD. */
@@ -36,6 +41,8 @@ export interface Snapshot {
   boardId: string
   version: number
   title: string
+  /** True when no card shows its author. Fixed when the board is created. */
+  anonymous: boolean
   columns: Column[]
   cards: Card[]
   /** In the order the action points were added. */

@@ -10,7 +10,11 @@ import {
 import { applyCommand } from '../board-logic/applyCommand.ts'
 import type { BoardState } from '../board-logic/boardState.ts'
 import { reject, type CommandResult } from '../board-logic/commandResult.ts'
-import { toPublicParticipant, toSnapshot } from '../board-logic/snapshot.ts'
+import {
+  toPublicParticipant,
+  toRecipientEvent,
+  toSnapshot,
+} from '../board-logic/snapshot.ts'
 import type { BoardStore, Connection } from '../board-store/boardStore.ts'
 import { newId } from '../ids.ts'
 import type { Transport } from './transport.ts'
@@ -33,6 +37,15 @@ export interface HandledCommand {
 interface Outcome {
   boardId?: string
   rejectionReason?: RejectionReason
+}
+
+/** Builds each event as the participant may see it. Pass the board as it is after the events. */
+function toRecipientEvents(
+  board: BoardState,
+  events: BoardEvent[],
+  participantId: string,
+): BoardEvent[] {
+  return events.map((event) => toRecipientEvent(board, event, participantId))
 }
 
 /** Connects a transport to the board logic: one call per received message or closed connection. */
@@ -252,7 +265,15 @@ export class MessageHandler {
     if (events.length === 0) return
 
     const connections = await this.store.listConnections(board.id)
-    await this.sendEvents(connections, board.version, events)
+    await Promise.all(
+      connections.map((connection) =>
+        this.sendEvents(
+          [connection],
+          board.version,
+          toRecipientEvents(board, events, connection.participantId),
+        ),
+      ),
+    )
   }
 
   /** Sends the events to the given connections, each wrapped with the board version. */

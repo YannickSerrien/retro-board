@@ -8,7 +8,10 @@ import { actionPointAdded } from './actionPointAdded.ts'
 import { actionPointDeleted } from './actionPointDeleted.ts'
 import { actionPointEdited } from './actionPointEdited.ts'
 import { boardRenamed } from './boardRenamed.ts'
+import { cardDeleted } from './cardDeleted.ts'
+import { cardEdited } from './cardEdited.ts'
 import { cardPublished } from './cardPublished.ts'
+import { cardRecoloured } from './cardRecoloured.ts'
 import { columnAdded } from './columnAdded.ts'
 import { columnDeleted } from './columnDeleted.ts'
 import { columnEdited } from './columnEdited.ts'
@@ -24,6 +27,9 @@ import type { EventReducer } from './eventReducer.ts'
 const eventReducers: { [T in BoardEventType]: EventReducer<T> } = {
   boardRenamed,
   cardPublished,
+  cardEdited,
+  cardRecoloured,
+  cardDeleted,
   columnAdded,
   columnDeleted,
   columnEdited,

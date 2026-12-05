@@ -1,13 +1,15 @@
 import type { Card, Column } from '@retro-board/shared'
 import { useId, type ReactNode } from 'react'
+import { CardView, type CardActions } from './CardView.tsx'
 import { DraftSection } from './DraftSection.tsx'
-import { replaceEmojiShortcodes } from './emojiShortcodes.ts'
 
 interface ColumnViewProps {
   boardId: string
   column: Column
   cards: Card[]
   locked: boolean
+  isFacilitator: boolean
+  cardActions: CardActions
   onPublish: (texts: string[]) => void
   /** Shown under the title. Only the facilitator gets them. */
   facilitatorControls?: ReactNode
@@ -18,6 +20,8 @@ export function ColumnView({
   column,
   cards,
   locked,
+  isFacilitator,
+  cardActions,
   onPublish,
   facilitatorControls,
 }: ColumnViewProps) {
@@ -32,13 +36,13 @@ export function ColumnView({
       {facilitatorControls}
       <ul className="cards">
         {cards.map((card) => (
-          <li
+          <CardView
             key={card.id}
-            className="card"
-            style={{ background: card.colour }}
-          >
-            {replaceEmojiShortcodes(card.text)}
-          </li>
+            card={card}
+            locked={locked}
+            isFacilitator={isFacilitator}
+            actions={cardActions}
+          />
         ))}
       </ul>
       <DraftSection

@@ -14,6 +14,7 @@ export function StartPage() {
   const navigate = useNavigate()
   const [template, setTemplate] = useState<Template>(teamTemplate)
   const [title, setTitle] = useState(teamTemplate.title)
+  const [anonymous, setAnonymous] = useState(teamTemplate.anonymousByDefault)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -22,6 +23,7 @@ export function StartPage() {
     if (!selected) return
     setTemplate(selected)
     setTitle(selected.title)
+    setAnonymous(selected.anonymousByDefault)
   }
 
   async function createTemplateBoard(event: FormEvent) {
@@ -32,6 +34,7 @@ export function StartPage() {
       const { boardId, facilitatorToken } = await createBoard(
         template.id,
         title.trim(),
+        anonymous,
       )
       saveFacilitatorToken(boardId, facilitatorToken)
       await navigate(`/boards/${boardId}`)
@@ -72,6 +75,14 @@ export function StartPage() {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={anonymous}
+            onChange={(event) => setAnonymous(event.target.checked)}
+          />
+          Anonymous mode (cards do not show their author)
         </label>
         <button type="submit" disabled={creating || !title.trim()}>
           Create board

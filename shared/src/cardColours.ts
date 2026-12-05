@@ -9,3 +9,6 @@ export const cardColours = [
   '#f6d6f4',
   '#d3f0e6',
 ] as const
+
+/** One colour of the palette. */
+export type CardColour = (typeof cardColours)[number]
