@@ -1,5 +1,6 @@
 import type { Card, Participant, Snapshot } from '@retro-board/shared'
 import type { BoardState, StoredCard, StoredParticipant } from './boardState.ts'
+import { isFacilitator } from './facilitator.ts'
 
 /** Who receives a snapshot, and who is on the board at that moment. */
 export interface SnapshotAudience {
@@ -22,6 +23,8 @@ export function toSnapshot(
       .filter((participant) => presentParticipantIds.has(participant.id))
       .map(toPublicParticipant),
     selfParticipantId: viewerId,
+    locked: board.locked,
+    isFacilitator: isFacilitator(board, viewerId),
   }
 }
 

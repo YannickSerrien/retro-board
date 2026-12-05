@@ -12,13 +12,19 @@ export interface StoredParticipant {
   id: string
   displayName: string
   secretHash: string
+  /** True once the participant joined with the facilitator token. */
+  isFacilitator: boolean
 }
 
 /** The full stored state of one board, including data that no participant may see. */
 export interface BoardState {
   id: string
   version: number
+  /** The hash of the facilitator token. The token itself is never stored. */
+  facilitatorTokenHash: string
   title: string
+  /** True while the facilitator has locked the board. */
+  locked: boolean
   columns: Column[]
   cards: StoredCard[]
   participants: StoredParticipant[]

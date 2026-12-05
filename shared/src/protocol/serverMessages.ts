@@ -9,6 +9,8 @@ export type RejectionReason =
   | 'unknownBoard'
   | 'notJoined'
   | 'unknownColumn'
+  | 'notFacilitator'
+  | 'boardLocked'
   | 'nameTaken'
   | 'limitReached'
   | 'busy'
@@ -16,6 +18,8 @@ export type RejectionReason =
 export interface BoardCreatedMessage {
   type: 'boardCreated'
   boardId: string
+  /** Sent only here, to the creator. */
+  facilitatorToken: string
 }
 
 export interface SnapshotMessage {

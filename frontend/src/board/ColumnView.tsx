@@ -4,10 +4,16 @@ import { useId, useState, type FormEvent } from 'react'
 interface ColumnViewProps {
   column: Column
   cards: Card[]
+  locked: boolean
   onPublish: (text: string) => void
 }
 
-export function ColumnView({ column, cards, onPublish }: ColumnViewProps) {
+export function ColumnView({
+  column,
+  cards,
+  locked,
+  onPublish,
+}: ColumnViewProps) {
   const headingId = useId()
 
   return (
@@ -20,17 +26,22 @@ export function ColumnView({ column, cards, onPublish }: ColumnViewProps) {
           </li>
         ))}
       </ul>
-      <AddCardForm columnTitle={column.title} onPublish={onPublish} />
+      <AddCardForm
+        columnTitle={column.title}
+        disabled={locked}
+        onPublish={onPublish}
+      />
     </section>
   )
 }
 
 interface AddCardFormProps {
   columnTitle: string
+  disabled: boolean
   onPublish: (text: string) => void
 }
 
-function AddCardForm({ columnTitle, onPublish }: AddCardFormProps) {
+function AddCardForm({ columnTitle, disabled, onPublish }: AddCardFormProps) {
   const [text, setText] = useState('')
 
   function submit(event: FormEvent) {
@@ -45,10 +56,13 @@ function AddCardForm({ columnTitle, onPublish }: AddCardFormProps) {
     <form className="add-card" onSubmit={submit}>
       <input
         aria-label={`New card in ${columnTitle}`}
+        disabled={disabled}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <button type="submit">Add card</button>
+      <button type="submit" disabled={disabled}>
+        Add card
+      </button>
     </form>
   )
 }

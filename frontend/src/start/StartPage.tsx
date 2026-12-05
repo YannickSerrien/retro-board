@@ -1,6 +1,7 @@
 import { teamTemplate } from '@retro-board/shared'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { saveFacilitatorToken } from '../board/facilitatorTokenStorage.ts'
 import { createBoard } from './createBoard.ts'
 
 export function StartPage() {
@@ -12,7 +13,8 @@ export function StartPage() {
     setCreating(true)
     setError(undefined)
     try {
-      const boardId = await createBoard(teamTemplate.id)
+      const { boardId, facilitatorToken } = await createBoard(teamTemplate.id)
+      saveFacilitatorToken(boardId, facilitatorToken)
       await navigate(`/boards/${boardId}`)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure))

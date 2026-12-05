@@ -43,9 +43,28 @@ export function useProtocolServer(): { connect: () => Promise<TestClient> } {
 
 /** Creates a board from the team template and returns its ID. */
 export async function createTeamBoard(client: TestClient): Promise<string> {
+  return (await createTeamBoardWithToken(client)).boardId
+}
+
+/** Creates a board from the team template and returns its ID with the facilitator token. */
+export async function createTeamBoardWithToken(
+  client: TestClient,
+): Promise<{ boardId: string; facilitatorToken: string }> {
   client.send({ type: 'createBoard', templateId: teamTemplate.id })
-  const created = await client.nextMessageOfType('boardCreated')
-  return created.boardId
+  const { boardId, facilitatorToken } =
+    await client.nextMessageOfType('boardCreated')
+  return { boardId, facilitatorToken }
+}
+
+/** Joins a board with a facilitator token, as a browser that opened the facilitator link does. */
+export async function joinAsFacilitator(
+  client: TestClient,
+  boardId: string,
+  facilitatorToken: string,
+  identity?: ParticipantIdentity,
+): Promise<SnapshotMessage> {
+  client.send({ type: 'join', boardId, identity, facilitatorToken })
+  return client.nextMessageOfType('snapshot')
 }
 
 /** Joins a board, optionally presenting a participant identity, and returns the whole join reply. */

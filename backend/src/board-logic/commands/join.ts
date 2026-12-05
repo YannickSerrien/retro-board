@@ -5,7 +5,8 @@ import {
 } from '@retro-board/shared'
 import type { BoardState, StoredParticipant } from '../boardState.ts'
 import { pickFunnyName } from '../displayNames.ts'
-import { hashSecret } from '../participantSecret.ts'
+import { isFacilitatorToken, makeFacilitator } from '../facilitator.ts'
+import { hashSecret } from '../secretHash.ts'
 import {
   acceptJoin,
   reject,
@@ -16,10 +17,27 @@ import {
 /**
  * Joins the participant named by the identity when the secret matches the stored hash.
  * Any other join adds a new participant with a funny name and a new identity.
+ * A join with the facilitator token makes the joined participant a facilitator.
  */
 export function join(
   board: BoardState,
-  { identity }: CommandOfType<'join'>,
+  { identity, facilitatorToken }: CommandOfType<'join'>,
+  context: CommandContext,
+): CommandResult {
+  const result = admitParticipant(board, identity, context)
+  if (!result.accepted || !result.joined) return result
+  if (!isFacilitatorToken(board, facilitatorToken)) return result
+
+  return {
+    ...result,
+    board: makeFacilitator(result.board, result.joined.participantId),
+  }
+}
+
+/** Resolves the join to the returning participant, or to a new one. */
+function admitParticipant(
+  board: BoardState,
+  identity: ParticipantIdentity | undefined,
   context: CommandContext,
 ): CommandResult {
   const returning = findReturningParticipant(board, identity)
@@ -62,6 +80,7 @@ function admitNewParticipant(
       random,
     ),
     secretHash: hashSecret(newIdentity.participantSecret),
+    isFacilitator: false,
   }
   return acceptJoin(
     { ...board, participants: [...board.participants, participant] },

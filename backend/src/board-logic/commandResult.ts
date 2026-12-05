@@ -38,6 +38,8 @@ export type CommandResult =
       events: BoardEvent[]
       /** Set by an accepted join command and by no other command. */
       joined?: JoinedParticipant
+      /** Set by an accepted createBoard command and by no other command. Only the creator may receive it. */
+      facilitatorToken?: string
     }
   | { accepted: false; reason: RejectionReason }
 
@@ -61,6 +63,14 @@ export function acceptJoin(
   joined: JoinedParticipant,
 ): CommandResult {
   return { accepted: true, board, events: [], joined }
+}
+
+/** Accepts a createBoard, with the facilitator token that only the creator receives. */
+export function acceptCreated(
+  board: BoardState,
+  facilitatorToken: string,
+): CommandResult {
+  return { accepted: true, board, events: [], facilitatorToken }
 }
 
 export function reject(reason: RejectionReason): CommandResult {

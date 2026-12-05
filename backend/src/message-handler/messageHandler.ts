@@ -86,10 +86,17 @@ export class MessageHandler {
   ): Promise<Outcome> {
     const result = await this.applyAndSave(undefined, command, undefined)
     if (!result.accepted) return this.sendRejection(connectionId, result.reason)
+    const { facilitatorToken } = result
+    if (!facilitatorToken) {
+      throw new Error(
+        'an accepted createBoard did not issue a facilitator token',
+      )
+    }
 
     await this.send(connectionId, {
       type: 'boardCreated',
       boardId: result.board.id,
+      facilitatorToken,
     })
     return { boardId: result.board.id }
   }

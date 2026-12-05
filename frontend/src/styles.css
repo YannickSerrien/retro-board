@@ -73,7 +73,6 @@ main {
 }
 
 .participants {
-  flex: 0 0 14rem;
   padding: 0.75rem;
   border-radius: 0.5rem;
   background: #ffffff;
@@ -97,4 +96,45 @@ main {
 .rename-self input {
   flex: 1;
   min-width: 0;
+}
+
+.lock-indicator {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  background: #ffebe9;
+  color: #82071e;
+}
+
+.side-panels {
+  display: flex;
+  flex: 0 0 14rem;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.facilitator-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.facilitator-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.copyable-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.copyable-link label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
