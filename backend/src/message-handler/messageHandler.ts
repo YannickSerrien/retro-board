@@ -49,7 +49,7 @@ export class MessageHandler {
     connectionId: string,
     command: CommandOfType<'createBoard'>,
   ): Promise<void> {
-    const result = await this.applyAndSave(undefined, command, newId())
+    const result = await this.applyAndSave(undefined, command, undefined)
     if (!result.accepted) return this.sendRejection(connectionId, result.reason)
 
     await this.send(connectionId, {
@@ -101,11 +101,12 @@ export class MessageHandler {
   private async applyAndSave(
     board: BoardState | undefined,
     command: Command,
-    participantId: string,
+    participantId: string | undefined,
   ): Promise<CommandResult> {
     const result = applyCommand(board, command, {
       participantId,
       now: Date.now(),
+      newId,
     })
     if (!result.accepted || result.board === board) return result
 
