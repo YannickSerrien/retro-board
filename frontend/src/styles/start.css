@@ -78,7 +78,7 @@
   padding: 0 0.5rem;
   border-radius: var(--radius-control);
   background: var(--sun);
-  color: var(--ink);
+  color: var(--fill-ink);
   font-weight: 700;
 }
 
@@ -88,10 +88,10 @@
 
 .sample-note {
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--note-line);
   border-radius: var(--radius-note);
-  box-shadow: 0.1875rem 0.1875rem 0 var(--ink);
-  color: var(--ink);
+  box-shadow: 0.1875rem 0.1875rem 0 var(--note-line);
+  color: var(--fill-ink);
 }
 
 .start-fields {

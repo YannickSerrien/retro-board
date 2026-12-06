@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light dark;
+
   --chalk: #f1f3f9;
   --paper: #ffffff;
   --ink: #1c2142;
@@ -8,9 +10,32 @@
   --sun: #ffc83d;
   --mint: #19b394;
 
+  --track: color-mix(in srgb, var(--ink) 12%, var(--chalk));
+  --track-edge: none;
+  --on-primary: #ffffff;
+  /* Note colours and the --sun, --pink and --mint fills stay light in dark mode, so their text stays dark. */
+  --fill-ink: #1c2142;
+  --note-paper: #ffffff;
+  --note-line: var(--ink);
+
   --font-heading: ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius-note: 0.75rem;
   --radius-control: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chalk: #141829;
+    --paper: #1e2338;
+    --ink: #e8eaf6;
+    --ink-soft: #a3a9c8;
+    /* Passes 4.5:1 with white text and 3:1 for the focus ring on --paper. */
+    --blue: #4d5ff3;
+    /* Keeps the blue timer bar at 3:1 against the track. */
+    --track: #171c2e;
+    /* The track is close to --chalk, so an inset edge (3:1 on --chalk) shows the empty part of the bar. */
+    --track-edge: inset 0 0 0 1px #677090;
+  }
 }
