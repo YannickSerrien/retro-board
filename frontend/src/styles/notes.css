@@ -36,11 +36,49 @@
   white-space: pre-wrap;
 }
 
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.card-byline {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
 .card-author {
-  display: block;
-  margin-top: 0.25rem;
+  min-width: 0;
   font-size: 0.8125rem;
   font-weight: 600;
+  opacity: 0;
+}
+
+.card:hover .card-author,
+.card:focus-within .card-author {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .card-author {
+    opacity: 1;
+  }
+}
+
+.card-chip {
+  flex: none;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .card-buttons,
@@ -50,6 +88,10 @@
   flex-wrap: wrap;
   gap: 0.25rem;
   margin-top: 0.5rem;
+}
+
+.card-footer .card-buttons {
+  margin-top: 0;
 }
 
 .card-buttons {

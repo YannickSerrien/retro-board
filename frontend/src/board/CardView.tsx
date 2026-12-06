@@ -5,6 +5,7 @@ import {
   type CardColour,
 } from '@retro-board/shared'
 import { useState, type FormEvent } from 'react'
+import { getAuthorInitials } from './authorInitials.ts'
 import { EmojiInput } from './EmojiInput.tsx'
 import { replaceEmojiShortcodes } from './emojiShortcodes.ts'
 
@@ -25,7 +26,16 @@ interface CardViewProps {
   actions: CardActions
 }
 
-/** One card with its author name, if the board shows it. The author gets Edit and Delete, a facilitator gets Delete. */
+/**
+ * Gives the text of the chip in the corner of a card.
+ * "You" for an own card, the initials of the author for a card of another author whose name the board shows, otherwise an empty string.
+ */
+function getChipText(card: Card): string {
+  if (card.own) return 'You'
+  return getAuthorInitials(card.authorName ?? '')
+}
+
+/** One card with a chip for its author, and the full author name if the board shows it. The author gets Edit and Delete, a facilitator gets Delete. */
 export function CardView({
   card,
   arriving,
@@ -34,6 +44,8 @@ export function CardView({
   actions,
 }: CardViewProps) {
   const [editing, setEditing] = useState(false)
+  const chipText = getChipText(card)
+  const hasButtons = card.own || isFacilitator
 
   return (
     <li
@@ -53,27 +65,42 @@ export function CardView({
       ) : (
         <>
           <span className="card-text">{replaceEmojiShortcodes(card.text)}</span>
-          {card.authorName && (
-            <span className="card-author">{card.authorName}</span>
-          )}
-          {(card.own || isFacilitator) && (
-            <div className="card-buttons">
-              {card.own && (
-                <button
-                  type="button"
-                  disabled={locked}
-                  onClick={() => setEditing(true)}
-                >
-                  Edit card
-                </button>
+          {(hasButtons || chipText) && (
+            <div className="card-footer">
+              {hasButtons && (
+                <div className="card-buttons">
+                  {card.own && (
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setEditing(true)}
+                    >
+                      Edit card
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={locked}
+                    onClick={() => actions.onDelete(card.id)}
+                  >
+                    Delete card
+                  </button>
+                </div>
               )}
-              <button
-                type="button"
-                disabled={locked}
-                onClick={() => actions.onDelete(card.id)}
-              >
-                Delete card
-              </button>
+              <div className="card-byline">
+                {card.authorName && (
+                  <span className="card-author">{card.authorName}</span>
+                )}
+                {/* Initials repeat the full name. "You" has no other text on an anonymous board. */}
+                {chipText && (
+                  <span
+                    className="card-chip"
+                    aria-hidden={card.own ? undefined : true}
+                  >
+                    {chipText}
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </>

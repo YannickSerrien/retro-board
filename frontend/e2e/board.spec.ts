@@ -207,6 +207,8 @@ async function editAndDeleteCard(facilitator: Page, participant: Page) {
   await expect(
     facilitatorStop.getByRole('button', { name: 'Edit card' }),
   ).toHaveCount(0)
+  await expect(participantStop.locator('.card-chip')).toHaveText('You')
+  await expect(facilitatorStop.locator('.card-chip')).toHaveCount(0)
 
   await participantStop.getByRole('button', { name: 'Edit card' }).click()
   await participantStop.getByLabel('Card text').fill('Long standups')
