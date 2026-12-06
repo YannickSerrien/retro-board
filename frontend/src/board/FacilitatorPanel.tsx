@@ -37,11 +37,14 @@ export function FacilitatorPanel({
       <h2 id={headingId}>Facilitator</h2>
       <CopyableLink
         label="Participant link"
+        hint="Share this to let people join."
         url={buildParticipantLink(location.origin, boardId)}
       />
       {facilitatorToken && (
         <CopyableLink
           label="Facilitator link"
+          hint="Gives facilitator controls. Keep it private."
+          restricted
           url={buildFacilitatorLink(location.origin, boardId, facilitatorToken)}
         />
       )}

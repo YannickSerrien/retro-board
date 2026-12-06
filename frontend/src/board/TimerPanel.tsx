@@ -1,6 +1,11 @@
 import { limits, type TimerState } from '@retro-board/shared'
 import { useId, useState, type FormEvent } from 'react'
-import { formatCountdown, getRemainingMs } from './remainingTime.ts'
+import {
+  formatCountdown,
+  getRemainingMs,
+  getRemainingShare,
+  getTimerTone,
+} from './remainingTime.ts'
 import { useNow } from './useNow.ts'
 
 const tickIntervalMs = 250
@@ -18,7 +23,7 @@ interface TimerPanelProps {
 /** Shows the shared countdown to everyone, and its controls to a facilitator. */
 export function TimerPanel({ serverClockOffsetMs, ...props }: TimerPanelProps) {
   return props.timer.endsAt === undefined ? (
-    <TimerFrame {...props} display={formatCountdown(props.timer.durationMs)} />
+    <TimerFrame {...props} remainingMs={props.timer.durationMs} />
   ) : (
     <RunningTimerPanel {...props} serverClockOffsetMs={serverClockOffsetMs} />
   )
@@ -32,14 +37,14 @@ function RunningTimerPanel({ serverClockOffsetMs, ...props }: TimerPanelProps) {
   return (
     <TimerFrame
       {...props}
-      display={formatCountdown(remainingMs)}
+      remainingMs={remainingMs}
       timeIsUp={remainingMs === 0}
     />
   )
 }
 
 type TimerFrameProps = Omit<TimerPanelProps, 'serverClockOffsetMs'> & {
-  display: string
+  remainingMs: number
   timeIsUp?: boolean
 }
 
@@ -49,20 +54,18 @@ function TimerFrame({
   onSetDuration,
   onStart,
   onReset,
-  display,
+  remainingMs,
   timeIsUp = false,
 }: TimerFrameProps) {
   const headingId = useId()
 
   return (
-    <aside
-      className={timeIsUp ? 'timer-panel timer-panel-expired' : 'timer-panel'}
-      aria-labelledby={headingId}
-    >
+    <aside className="timer-panel" aria-labelledby={headingId}>
       <h2 id={headingId}>Timer</h2>
       <p className="timer-display" role="timer">
-        {display}
+        {formatCountdown(remainingMs)}
       </p>
+      <TimerBar remainingMs={remainingMs} durationMs={timer.durationMs} />
       {timeIsUp && <p role="alert">Time is up.</p>}
       {isFacilitator && (
         <TimerControls
@@ -73,6 +76,25 @@ function TimerFrame({
         />
       )}
     </aside>
+  )
+}
+
+interface TimerBarProps {
+  remainingMs: number
+  durationMs: number
+}
+
+/** A bar that shrinks with the time left. It repeats the countdown visually and stays out of the accessibility tree. */
+function TimerBar({ remainingMs, durationMs }: TimerBarProps) {
+  const share = getRemainingShare(remainingMs, durationMs)
+
+  return (
+    <div
+      className={`timer-bar timer-bar-${getTimerTone(share)}`}
+      aria-hidden="true"
+    >
+      <div className="timer-bar-fill" style={{ width: `${share * 100}%` }} />
+    </div>
   )
 }
 
@@ -103,7 +125,7 @@ function TimerControls({
         currentDurationMs={timer.durationMs}
         onSetDuration={onSetDuration}
       />
-      <button type="button" onClick={onStart}>
+      <button type="button" className="button-primary" onClick={onStart}>
         Start timer
       </button>
     </>
@@ -129,16 +151,19 @@ function DurationForm({ currentDurationMs, onSetDuration }: DurationFormProps) {
 
   return (
     <form className="timer-duration" onSubmit={submit}>
-      <input
-        type="number"
-        aria-label="Timer minutes"
-        min={limits.timerDurationMinMs / msPerMinute}
-        max={limits.timerDurationMaxMs / msPerMinute}
-        step="any"
-        required
-        value={minutes}
-        onChange={(event) => setMinutes(event.target.value)}
-      />
+      <label>
+        Minutes
+        <input
+          type="number"
+          aria-label="Timer minutes"
+          min={limits.timerDurationMinMs / msPerMinute}
+          max={limits.timerDurationMaxMs / msPerMinute}
+          step="any"
+          required
+          value={minutes}
+          onChange={(event) => setMinutes(event.target.value)}
+        />
+      </label>
       <button type="submit">Set</button>
     </form>
   )
