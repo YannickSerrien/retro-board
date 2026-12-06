@@ -17,6 +17,8 @@ export interface CardActions {
 
 interface CardViewProps {
   card: Card
+  /** True while the card plays its arrival motion. */
+  arriving: boolean
   locked: boolean
   /** True when the viewer is a facilitator, who may delete any card. */
   isFacilitator: boolean
@@ -26,6 +28,7 @@ interface CardViewProps {
 /** One card with its author name, if the board shows it. The author gets Edit and Delete, a facilitator gets Delete. */
 export function CardView({
   card,
+  arriving,
   locked,
   isFacilitator,
   actions,
@@ -33,7 +36,10 @@ export function CardView({
   const [editing, setEditing] = useState(false)
 
   return (
-    <li className="card" style={{ backgroundColor: card.colour }}>
+    <li
+      className={arriving ? 'card card-arriving' : 'card'}
+      style={{ backgroundColor: card.colour }}
+    >
       {editing ? (
         <EditCardForm
           card={card}
@@ -120,10 +126,12 @@ function EditCardForm({
           />
         ))}
       </div>
-      <button type="submit">Save card</button>
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
+      <div className="edit-card-buttons">
+        <button type="submit">Save card</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </form>
   )
 }

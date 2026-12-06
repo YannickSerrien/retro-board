@@ -9,6 +9,7 @@ import { ActionPointsPanel } from './ActionPointsPanel.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
 import { TimerPanel } from './TimerPanel.tsx'
+import { useArrivedCardIds } from './useArrivedCardIds.ts'
 import { useBoard } from './useBoard.ts'
 
 export function BoardPage() {
@@ -23,6 +24,7 @@ export function BoardPage() {
     renameSelf,
     setLocked,
   } = useBoard(boardId)
+  const arrivedCardIds = useArrivedCardIds(snapshot)
   const rejectionAlert = rejection && (
     <p role="alert" className="banner">
       {rejectionMessages[rejection]}
@@ -58,6 +60,7 @@ export function BoardPage() {
               cards={snapshot.cards.filter(
                 (card) => card.columnId === column.id,
               )}
+              arrivedCardIds={arrivedCardIds}
               locked={snapshot.locked}
               isFacilitator={snapshot.isFacilitator}
               cardActions={{
