@@ -1,4 +1,4 @@
-# Retro Board
+# Retrospective Board
 
 A retrospective board for the team. Participants write cards in columns. Every change appears for everyone on the board without a page refresh. The full specification is in `.scratch/retro-board/spec.md`.
 

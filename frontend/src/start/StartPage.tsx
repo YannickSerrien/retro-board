@@ -1,4 +1,5 @@
 import {
+  cardColours,
   findTemplate,
   limits,
   teamTemplate,
@@ -9,6 +10,64 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { saveFacilitatorToken } from '../board/facilitatorTokenStorage.ts'
 import { createBoard } from './createBoard.ts'
+
+const sampleNotes = [
+  { text: 'Short standups', colour: cardColours[0] },
+  { text: 'Faster builds', colour: cardColours[1] },
+]
+
+/**
+ * Shows a choice of one template: its name, its column titles and two sample notes.
+ * Wraps the radio input, so the label is the click target of the whole preview.
+ * The preview content is hidden from assistive technology, so the accessible name stays the template name.
+ */
+function TemplatePreview(props: {
+  option: Template
+  selected: boolean
+  onSelect: () => void
+}) {
+  const { option, selected, onSelect } = props
+  const hasColumns = option.columns.length > 0
+  return (
+    <label className="template-option">
+      <span className="template-name">
+        <input
+          type="radio"
+          name="template"
+          checked={selected}
+          onChange={onSelect}
+        />
+        {option.title}
+      </span>
+      <span className="template-preview" aria-hidden="true">
+        {hasColumns ? (
+          <>
+            <span className="template-columns">
+              {option.columns.map((column) => (
+                <span key={column.title} className="template-column">
+                  {column.title}
+                </span>
+              ))}
+            </span>
+            {sampleNotes.map((note) => (
+              <span
+                key={note.text}
+                className="sample-note"
+                style={{ backgroundColor: note.colour }}
+              >
+                {note.text}
+              </span>
+            ))}
+          </>
+        ) : (
+          <span className="template-no-columns">
+            None, you add them on the board
+          </span>
+        )}
+      </span>
+    </label>
+  )
+}
 
 export function StartPage() {
   const navigate = useNavigate()
@@ -46,49 +105,53 @@ export function StartPage() {
 
   return (
     <main className="start-page">
-      <h1>Retro Board</h1>
+      <h1>Retrospective Board</h1>
+      <p className="start-description">
+        Run a team retrospective with columns, cards, a timer and action points.
+      </p>
       <form onSubmit={(event) => void createTemplateBoard(event)}>
-        <fieldset>
+        <fieldset className="template-picker">
           <legend>Template</legend>
           {templates.map((option) => (
-            <label key={option.id} className="template-option">
-              <input
-                type="radio"
-                name="template"
-                checked={option.id === template.id}
-                onChange={() => selectTemplate(option.id)}
-              />
-              {option.title}
-            </label>
+            <TemplatePreview
+              key={option.id}
+              option={option}
+              selected={option.id === template.id}
+              onSelect={() => selectTemplate(option.id)}
+            />
           ))}
         </fieldset>
-        <p>
-          Columns:{' '}
-          {template.columns.length > 0
-            ? template.columns.map((column) => column.title).join(', ')
-            : 'none, you add them on the board'}
-        </p>
-        <label>
-          Board title
-          <input
-            maxLength={limits.boardTitle}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={anonymous}
-            onChange={(event) => setAnonymous(event.target.checked)}
-          />
-          Anonymous mode (cards do not show their author)
-        </label>
-        <button type="submit" disabled={creating || !title.trim()}>
-          Create board
-        </button>
+        <div className="start-fields">
+          <label className="field-label">
+            Board title
+            <input
+              maxLength={limits.boardTitle}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={anonymous}
+              onChange={(event) => setAnonymous(event.target.checked)}
+            />
+            Anonymous mode (cards do not show their author)
+          </label>
+          <button
+            type="submit"
+            className="button-primary start-submit"
+            disabled={creating || !title.trim()}
+          >
+            Create board
+          </button>
+          {error && (
+            <p role="alert" className="start-error">
+              {error}
+            </p>
+          )}
+        </div>
       </form>
-      {error && <p role="alert">{error}</p>}
     </main>
   )
 }
