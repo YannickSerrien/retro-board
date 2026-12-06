@@ -1,0 +1,99 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  background: #fff8c5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.card-text {
+  display: block;
+}
+
+.card-author {
+  display: block;
+  font-size: 0.8rem;
+  color: #57606a;
+}
+
+.card-buttons,
+.card-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-colour {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #57606a;
+  border-radius: 50%;
+}
+
+.card-colour[aria-pressed='true'] {
+  outline: 2px solid #1f2328;
+}
+
+.emoji-input {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.emoji-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.emoji-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #57606a;
+  border-radius: 4px;
+}
+
+.emoji-suggestions li {
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+
+.emoji-suggestions li[aria-selected='true'],
+.emoji-suggestions li:hover {
+  background: #ddf4ff;
+}
+
+/* Base button padding would stretch the swatch into an oval. */
+.card-colour {
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* The pressed outline would hide the focus ring from base.css. */
+.card-colour[aria-pressed='true']:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
