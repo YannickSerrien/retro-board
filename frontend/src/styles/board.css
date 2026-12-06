@@ -63,9 +63,7 @@
 
 /* The padding keeps the hard shadow of the last note inside the scroll area. */
 .columns {
-  display: grid;
-  grid-auto-columns: minmax(14rem, 1fr);
-  grid-auto-flow: column;
+  display: flex;
   gap: 1.5rem;
   overflow-x: auto;
   padding: 0 0.25rem 0.5rem 0;
@@ -73,8 +71,10 @@
 
 .column {
   display: flex;
+  flex: 1 0 14rem;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 0;
   --tab-background: var(--blue);
   --tab-text: var(--paper);
 }
@@ -132,46 +132,141 @@
   color: var(--ink-soft);
 }
 
-.column-controls,
-.edit-column,
-.side-form {
+.column-tab .editable {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The blue ring does not show on the blue tab. The tab text colour shows on all four tabs. */
+.column-tab :focus-visible {
+  outline-color: var(--tab-text);
+}
+
+.editable {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.editable-text {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editable-empty {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+.editable-pencil {
+  flex: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.editable:hover .editable-pencil,
+.editable:focus-within .editable-pencil {
+  opacity: 1;
+}
+
+.editable .editable-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 40rem;
+  padding-block: 0;
+  color: var(--ink);
+}
+
+.editable-h1 .editable-input,
+.editable-h2 .editable-input {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.editable-h1 .editable-input {
+  font-size: 1.75rem;
+}
+
+.editable-h2 .editable-input {
+  font-size: 1.125rem;
 }
 
 .column-controls {
-  gap: 0.5rem;
-}
-
-.column-buttons {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.25rem;
+  margin: -0.25rem 0;
+  opacity: 0;
+  transition: opacity 120ms;
 }
 
-.column-controls button {
-  padding: 0.125rem 0.5rem;
-  border-color: var(--ink-soft);
+.column:hover .column-controls,
+.column-controls:focus-within {
+  opacity: 1;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-color: transparent;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
 }
 
-.column-controls button:hover:not(:disabled) {
+.icon-button:hover:not(:disabled) {
   border-color: var(--ink);
   background: var(--paper);
   color: var(--ink);
 }
 
-.column-controls .edit-column button {
+.icon-button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pink) 25%, var(--paper));
+}
+
+.add-column {
+  flex: none;
   align-self: flex-start;
 }
 
-.column-controls input {
-  padding: 0.125rem 0.5rem;
+.add-column-open {
+  flex: 0 0 14rem;
+}
+
+.add-column-open input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.add-column-button {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-style: dashed;
   border-color: var(--ink-soft);
-  font-size: 0.8125rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.add-column-button:hover:not(:disabled) {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (hover: none) {
+  .editable-pencil,
+  .column-controls {
+    opacity: 1;
+  }
 }
 
 .drafts {

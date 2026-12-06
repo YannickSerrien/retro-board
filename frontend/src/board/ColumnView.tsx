@@ -1,7 +1,8 @@
-import type { Card, Column } from '@retro-board/shared'
-import { useId, type ReactNode } from 'react'
+import { limits, type Card, type Column } from '@retro-board/shared'
+import type { ReactNode } from 'react'
 import { CardView, type CardActions } from './CardView.tsx'
 import { DraftSection } from './DraftSection.tsx'
+import { EditableText } from './EditableText.tsx'
 
 interface ColumnViewProps {
   boardId: string
@@ -13,7 +14,9 @@ interface ColumnViewProps {
   isFacilitator: boolean
   cardActions: CardActions
   onPublish: (texts: string[]) => void
-  /** Shown under the title. Only the facilitator gets them. */
+  onEditTitle: (title: string) => void
+  onEditDescription: (description: string) => void
+  /** Shown under the description. Only the facilitator gets them. */
   facilitatorControls?: ReactNode
 }
 
@@ -26,19 +29,39 @@ export function ColumnView({
   isFacilitator,
   cardActions,
   onPublish,
+  onEditTitle,
+  onEditDescription,
   facilitatorControls,
 }: ColumnViewProps) {
-  const headingId = useId()
+  const editable = isFacilitator && !locked
 
   return (
-    <section className="column" aria-labelledby={headingId}>
+    <section className="column" aria-label={column.title}>
       <div className="column-tab">
-        <h2 id={headingId}>{column.title}</h2>
+        <EditableText
+          as="h2"
+          value={column.title}
+          editLabel={`Title of ${column.title}`}
+          placeholder="Column title"
+          maxLength={limits.columnTitle}
+          required
+          editable={editable}
+          onSave={onEditTitle}
+        />
         <span className="column-count">{cards.length}</span>
       </div>
-      {column.description && (
-        <p className="column-description">{column.description}</p>
-      )}
+      <EditableText
+        as="p"
+        className="column-description"
+        value={column.description}
+        editLabel={`Description of ${column.title}`}
+        placeholder="Description (optional)"
+        emptyHint="Add a description"
+        maxLength={limits.columnDescription}
+        required={false}
+        editable={editable}
+        onSave={onEditDescription}
+      />
       {facilitatorControls}
       <ul className="cards">
         {cards.map((card) => (
