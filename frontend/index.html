@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Retrospective Board</title>
+    <script>
+      // Sets the theme before the first paint, so a dark page does not flash light. Mirrors resolveTheme in src/theme/theme.ts.
+      try {
+        var stored = localStorage.getItem('retro-board:theme')
+        var dark =
+          stored === 'light' || stored === 'dark'
+            ? stored === 'dark'
+            : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch (error) {
+        // storage is blocked: the stylesheet falls back to light
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

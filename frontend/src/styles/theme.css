@@ -1,0 +1,46 @@
+.app-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1.5rem 0;
+}
+
+.app-bar + main {
+  padding-top: 0.75rem;
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.theme-switch-track {
+  display: flex;
+  align-items: center;
+  width: 2rem;
+  height: 1.125rem;
+  padding: 0.125rem;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--paper);
+  transition: background 150ms;
+}
+
+.theme-switch-knob {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 150ms;
+}
+
+.theme-switch[aria-checked='true'] .theme-switch-track {
+  background: var(--blue);
+}
+
+.theme-switch[aria-checked='true'] .theme-switch-knob {
+  background: var(--on-primary);
+  transform: translateX(0.875rem);
+}
