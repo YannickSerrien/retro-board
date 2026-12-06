@@ -140,19 +140,13 @@ No action points.
 `)
   })
 
-  test('lists action points in order with the owner and due date that are set', () => {
+  test('lists action points in order with the owner when it is set', () => {
     const snapshot = buildSnapshot({
       columns: [],
       actionPoints: [
-        {
-          id: 'a1',
-          description: 'Write the runbook',
-          owner: 'Sam',
-          dueDate: '2026-12-12',
-        },
+        { id: 'a1', description: 'Write the runbook', owner: 'Sam' },
         { id: 'a2', description: 'Fix the flaky tests', owner: 'Bob' },
-        { id: 'a3', description: 'Book a room', dueDate: '2026-12-09' },
-        { id: 'a4', description: 'Share the notes' },
+        { id: 'a3', description: 'Share the notes' },
       ],
     })
 
@@ -162,9 +156,8 @@ Exported on 2026-12-05
 
 ## Action points
 
-- Write the runbook (owner: Sam, due: 2026-12-12)
+- Write the runbook (owner: Sam)
 - Fix the flaky tests (owner: Bob)
-- Book a room (due: 2026-12-09)
 - Share the notes
 `)
   })

@@ -45,14 +45,10 @@ function buildActionPointsSection(actionPoints: ActionPoint[]): string {
   return ['## Action points', body].join('\n\n')
 }
 
-/** Writes one action point as a list line, followed by its owner and due date in parentheses for the fields that are set. */
+/** Writes one action point as a list line, followed by its owner in parentheses when it has one. */
 function buildActionPointLine(actionPoint: ActionPoint): string {
-  const details = [
-    actionPoint.owner && `owner: ${actionPoint.owner}`,
-    actionPoint.dueDate && `due: ${actionPoint.dueDate}`,
-  ].filter(Boolean)
-  return details.length > 0
-    ? `- ${actionPoint.description} (${details.join(', ')})`
+  return actionPoint.owner
+    ? `- ${actionPoint.description} (owner: ${actionPoint.owner})`
     : `- ${actionPoint.description}`
 }
 

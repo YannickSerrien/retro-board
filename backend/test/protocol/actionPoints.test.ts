@@ -1,5 +1,7 @@
 import { limits, type ActionPoint, type Snapshot } from '@retro-board/shared'
 import { describe, expect, test } from 'vitest'
+import type { BoardState } from '../../src/board-logic/boardState.ts'
+import { InMemoryBoardStore } from '../../src/board-store/inMemoryBoardStore.ts'
 import type { TestClient } from './testClient.ts'
 import {
   createTeamBoardWithToken,
@@ -31,7 +33,7 @@ async function openMeeting(): Promise<Meeting> {
 /** Adds an action point from the client and returns it as the event the client receives describes it. */
 async function addActionPoint(
   client: TestClient,
-  fields: { description: string; owner?: string; dueDate?: string },
+  fields: { description: string; owner?: string },
 ): Promise<ActionPoint> {
   client.send({ type: 'addActionPoint', ...fields })
   const message = await client.nextMessageOfType('event')
@@ -51,7 +53,6 @@ describe('adding an action point', () => {
       type: 'addActionPoint',
       description: 'Write the runbook',
       owner: 'Curious Otter',
-      dueDate: '2026-12-18',
     })
 
     const expected = {
@@ -61,7 +62,6 @@ describe('adding an action point', () => {
         actionPoint: {
           description: 'Write the runbook',
           owner: 'Curious Otter',
-          dueDate: '2026-12-18',
         },
       },
     }
@@ -101,17 +101,94 @@ describe('adding an action point', () => {
     await addActionPoint(participant, {
       description: 'Write the runbook',
       owner: 'Curious Otter',
-      dueDate: '2026-12-18',
     })
 
     const snapshot: Snapshot = await join(await connect(), boardId)
 
     expect(snapshot.actionPoints).toMatchObject([
-      {
+      { description: 'Write the runbook', owner: 'Curious Otter' },
+    ])
+  })
+
+  test('a due date from the client is not stored or sent', async () => {
+    const { boardId, facilitator, participant } = await openMeeting()
+
+    participant.sendRaw(
+      JSON.stringify({
+        type: 'addActionPoint',
         description: 'Write the runbook',
-        owner: 'Curious Otter',
         dueDate: '2026-12-18',
-      },
+      }),
+    )
+
+    const added = await facilitator.nextMessageOfType('event')
+    if (added.event.type !== 'actionPointAdded') throw new Error('no add event')
+    const { id } = added.event.actionPoint
+    expect(added.event.actionPoint).toEqual({
+      id,
+      description: 'Write the runbook',
+    })
+    const snapshot = await join(await connect(), boardId)
+    expect(snapshot.actionPoints).toEqual([
+      { id, description: 'Write the runbook' },
+    ])
+  })
+
+  test('a due date from the client is dropped when editing', async () => {
+    const { facilitator, participant } = await openMeeting()
+    const { id } = await addActionPoint(participant, { description: 'Short' })
+    await facilitator.nextMessageOfType('event')
+
+    participant.sendRaw(
+      JSON.stringify({
+        type: 'editActionPoint',
+        actionPointId: id,
+        description: 'Longer',
+        dueDate: '2026-12-20',
+      }),
+    )
+
+    const edited = await facilitator.nextMessageOfType('event')
+    expect(edited.event).toEqual({
+      type: 'actionPointEdited',
+      actionPoint: { id, description: 'Longer' },
+    })
+  })
+})
+
+/** A store that holds boards written before the due date was removed: every action point on a loaded board still carries one. */
+class StoreWithStoredDueDates extends InMemoryBoardStore {
+  override async loadBoard(boardId: string): Promise<BoardState | undefined> {
+    const board = await super.loadBoard(boardId)
+    return (
+      board && { ...board, actionPoints: board.actionPoints.map(withDueDate) }
+    )
+  }
+}
+
+/** Returns the action point with a due date, as boards stored before the due date was removed hold it. */
+function withDueDate(actionPoint: ActionPoint): ActionPoint {
+  return { ...actionPoint, dueDate: '2026-12-18' } as ActionPoint
+}
+
+describe('a board stored with a due date on its action points', () => {
+  const { connect: connectToStoredBoards } = useProtocolServer({
+    wrapStore: () => new StoreWithStoredDueDates(),
+  })
+
+  test('is still loaded and the snapshot leaves the due date out', async () => {
+    const participant = await connectToStoredBoards()
+    const { boardId } = await createTeamBoardWithToken(participant)
+    await join(participant, boardId)
+    const { id } = await addActionPoint(participant, {
+      description: 'Write the runbook',
+      owner: 'Curious Otter',
+    })
+
+    const snapshot = await join(await connectToStoredBoards(), boardId)
+
+    expect(snapshot.actionPoints).toEqual([
+      { id, description: 'Write the runbook', owner: 'Curious Otter' },
     ])
   })
 })
@@ -161,21 +238,6 @@ describe('the limits on an action point', () => {
     expect(await participant.nextMessage()).toEqual(invalidCommand)
   })
 
-  test.each(['tomorrow', '2026-02-30', '2026-12-18T10:00:00Z'])(
-    'the due date %s is rejected',
-    async (dueDate) => {
-      const { participant } = await openMeeting()
-
-      participant.send({
-        type: 'addActionPoint',
-        description: 'Fix the build',
-        dueDate,
-      })
-
-      expect(await participant.nextMessage()).toEqual(invalidCommand)
-    },
-  )
-
   test('the board accepts the maximum number and rejects one more', async () => {
     const { participant } = await openMeeting()
     for (let count = 0; count < limits.actionPointsPerBoard; count++) {
@@ -223,7 +285,6 @@ describe('editing an action point', () => {
       actionPointId: id,
       description: 'Write and review the runbook',
       owner: 'Brave Falcon',
-      dueDate: '2026-12-20',
     })
 
     const expected = {
@@ -234,7 +295,6 @@ describe('editing an action point', () => {
           id,
           description: 'Write and review the runbook',
           owner: 'Brave Falcon',
-          dueDate: '2026-12-20',
         },
       },
     }
@@ -242,12 +302,11 @@ describe('editing an action point', () => {
     expect(await participant.nextMessage()).toMatchObject(expected)
   })
 
-  test('leaving out the owner and the due date clears them', async () => {
+  test('leaving out the owner clears it', async () => {
     const { boardId, participant } = await openMeeting()
     const { id } = await addActionPoint(participant, {
       description: 'Write the runbook',
       owner: 'Curious Otter',
-      dueDate: '2026-12-18',
     })
 
     participant.send({

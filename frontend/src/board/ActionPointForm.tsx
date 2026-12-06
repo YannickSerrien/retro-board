@@ -12,7 +12,7 @@ interface ActionPointFormProps {
   onCancel?: () => void
 }
 
-/** The description, owner and due date fields of an action point, for adding one and for editing one. */
+/** The description and owner fields of an action point, for adding one and for editing one. */
 export function ActionPointForm({
   initial,
   submitLabel,
@@ -24,17 +24,15 @@ export function ActionPointForm({
   const suggestionsId = useId()
   const [description, setDescription] = useState(initial?.description ?? '')
   const [owner, setOwner] = useState(initial?.owner ?? '')
-  const [dueDate, setDueDate] = useState(initial?.dueDate ?? '')
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const fields = readFields({ description, owner, dueDate })
+    const fields = readFields({ description, owner })
     if (!fields) return
     onSubmit(fields)
     if (!initial) {
       setDescription('')
       setOwner('')
-      setDueDate('')
     }
   }
 
@@ -60,13 +58,6 @@ export function ActionPointForm({
           <option key={name} value={name} />
         ))}
       </datalist>
-      <input
-        type="date"
-        aria-label="Action point due date"
-        disabled={disabled}
-        value={dueDate}
-        onChange={(event) => setDueDate(event.target.value)}
-      />
       <button type="submit" disabled={disabled}>
         {submitLabel}
       </button>
@@ -79,11 +70,10 @@ export function ActionPointForm({
   )
 }
 
-/** Returns the trimmed fields, with an empty owner or due date left out. Returns undefined while the description is empty. */
+/** Returns the trimmed fields, with an empty owner left out. Returns undefined while the description is empty. */
 function readFields(input: {
   description: string
   owner: string
-  dueDate: string
 }): ActionPointFields | undefined {
   const description = input.description.trim()
   if (!description) return undefined
@@ -92,6 +82,5 @@ function readFields(input: {
   return {
     description,
     ...(owner && { owner }),
-    ...(input.dueDate && { dueDate: input.dueDate }),
   }
 }

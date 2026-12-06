@@ -4,6 +4,7 @@ import {
   columnId,
   createTeamBoard,
   join,
+  joinBoard,
   openMeeting,
   useProtocolServer,
 } from './harness.ts'
@@ -25,6 +26,13 @@ async function receiveCards(
     cards.push(event.card)
   }
   return cards
+}
+
+/** Reads the next event and returns the card it publishes. */
+async function receiveCard(client: TestClient): Promise<Card> {
+  const [card] = await receiveCards(client, 1)
+  if (!card) throw new Error('no card was received')
+  return card
 }
 
 describe('publishing a card', () => {
@@ -165,17 +173,60 @@ describe('publishing many cards in one command', () => {
 })
 
 describe('the colour of a card', () => {
-  test('each published card gets a colour from the shared palette', async () => {
+  test('a published card gets a colour from the shared palette', async () => {
     const { participant, good } = await openMeeting(connect)
-    const texts = Array.from({ length: 20 }, (_, index) => `Card ${index}`)
 
-    participant.send({ type: 'publishCard', columnId: good, texts })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Nice'] })
 
-    const colours = (await receiveCards(participant, texts.length)).map(
+    expect(cardColours).toContain((await receiveCard(participant)).colour)
+  })
+
+  test('all cards of one author share a colour across columns and publish commands', async () => {
+    const { participant, snapshot, good } = await openMeeting(connect)
+    const bad = columnId(snapshot, 'Bad')
+
+    participant.send({ type: 'publishCard', columnId: good, texts: ['A', 'B'] })
+    participant.send({ type: 'publishCard', columnId: bad, texts: ['C'] })
+    participant.send({ type: 'publishCard', columnId: good, texts: ['D'] })
+
+    const colours = (await receiveCards(participant, 4)).map(
       ({ colour }) => colour,
     )
-    colours.forEach((colour) => expect(cardColours).toContain(colour))
-    expect(new Set(colours).size).toBeGreaterThan(1)
+    expect(new Set(colours).size).toBe(1)
+  })
+
+  test('a participant who reconnects with the same identity publishes in the same colour', async () => {
+    const first = await connect()
+    const boardId = await createTeamBoard(first)
+    const { newIdentity, snapshot } = await joinBoard(first, boardId)
+    const good = columnId(snapshot, 'Good')
+    first.send({ type: 'publishCard', columnId: good, texts: ['Before'] })
+    const before = await receiveCard(first)
+    first.close()
+
+    const returning = await connect()
+    await joinBoard(returning, boardId, newIdentity)
+    returning.send({ type: 'publishCard', columnId: good, texts: ['After'] })
+
+    expect((await receiveCard(returning)).colour).toBe(before.colour)
+  })
+
+  test('a new card gets the author colour after the author recoloured an older card', async () => {
+    const { participant, good } = await openMeeting(connect)
+    participant.send({ type: 'publishCard', columnId: good, texts: ['First'] })
+    const first = await receiveCard(participant)
+    const otherColour = cardColours.find((colour) => colour !== first.colour)
+    if (!otherColour) throw new Error('the palette has one colour only')
+    participant.send({
+      type: 'recolourCard',
+      cardId: first.id,
+      colour: otherColour,
+    })
+    await participant.nextMessageOfType('event')
+
+    participant.send({ type: 'publishCard', columnId: good, texts: ['Second'] })
+
+    expect((await receiveCard(participant)).colour).toBe(first.colour)
   })
 
   test('the colour stays the same in the snapshot of a later client', async () => {

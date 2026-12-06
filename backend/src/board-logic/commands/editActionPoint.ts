@@ -1,7 +1,7 @@
 import { buildActionPoint } from '../actionPoint.ts'
 import { accept, reject, type BoardCommandHandler } from '../commandResult.ts'
 
-/** Replaces the description, owner and due date of an action point. The action point keeps its position. */
+/** Replaces the description and owner of an action point. The action point keeps its position. */
 export const editActionPoint: BoardCommandHandler<'editActionPoint'> = (
   board,
   command,

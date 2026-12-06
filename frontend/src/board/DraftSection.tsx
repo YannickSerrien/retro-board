@@ -2,6 +2,7 @@ import { limits } from '@retro-board/shared'
 import { useState, type FormEvent } from 'react'
 import { rejectionMessages } from '../rejectionMessages.ts'
 import { readDrafts, saveDrafts } from './draftStorage.ts'
+import { EmojiInput } from './EmojiInput.tsx'
 import { replaceEmojiShortcodes } from './emojiShortcodes.ts'
 
 interface DraftSectionProps {
@@ -58,11 +59,11 @@ export function DraftSection({
   return (
     <div className="drafts">
       <form onSubmit={saveDraft}>
-        <input
+        <EmojiInput
           aria-label={`New draft in ${columnTitle}`}
           placeholder="Write a private draft"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={setText}
         />
       </form>
       {tooLong && <p role="alert">{rejectionMessages.textTooLong}</p>}

@@ -76,7 +76,7 @@ function ActionPointItem({
   onDelete,
 }: ActionPointItemProps) {
   const [editing, setEditing] = useState(false)
-  const { id, description, owner, dueDate } = actionPoint
+  const { id, description, owner } = actionPoint
 
   if (editing) {
     return (
@@ -100,7 +100,6 @@ function ActionPointItem({
     <li>
       <p>{description}</p>
       {owner && <p>Owner: {owner}</p>}
-      {dueDate && <p>Due: {dueDate}</p>}
       <button type="button" disabled={locked} onClick={() => setEditing(true)}>
         Edit
       </button>
