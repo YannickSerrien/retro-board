@@ -1,0 +1,21 @@
+.start-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.template-option {
+  display: block;
+}
+
+.start-page label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.start-page .template-option {
+  flex-direction: row;
+  align-items: center;
+}
