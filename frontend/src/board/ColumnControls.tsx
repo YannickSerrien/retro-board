@@ -1,99 +1,92 @@
-import { limits, type Column } from '@retro-board/shared'
-import { useState, type FormEvent } from 'react'
+import type { Column } from '@retro-board/shared'
+import type { ReactNode } from 'react'
 
 interface ColumnControlsProps {
   column: Column
   isFirst: boolean
   isLast: boolean
   locked: boolean
-  onEdit: (title: string, description: string) => void
   onMove: (offset: number) => void
   onDelete: () => void
 }
 
-/** The facilitator's controls for one column: edit its title and description, move it, delete it. */
+/** The facilitator's icon buttons for one column: move it left or right, delete it. */
 export function ColumnControls({
   column,
   isFirst,
   isLast,
   locked,
-  onEdit,
   onMove,
   onDelete,
 }: ColumnControlsProps) {
   return (
     <div className="column-controls">
-      <EditColumnForm
-        key={`${column.title}\n${column.description}`}
-        column={column}
-        locked={locked}
-        onEdit={onEdit}
-      />
-      <div className="column-buttons">
-        <button
-          type="button"
-          disabled={locked || isFirst}
-          onClick={() => onMove(-1)}
-        >
-          Move {column.title} left
-        </button>
-        <button
-          type="button"
-          disabled={locked || isLast}
-          onClick={() => onMove(1)}
-        >
-          Move {column.title} right
-        </button>
-        <button type="button" disabled={locked} onClick={onDelete}>
-          Delete {column.title}
-        </button>
-      </div>
+      <IconButton
+        label={`Move ${column.title} left`}
+        disabled={locked || isFirst}
+        onClick={() => onMove(-1)}
+      >
+        <path d="M10 3L5 8l5 5" />
+      </IconButton>
+      <IconButton
+        label={`Move ${column.title} right`}
+        disabled={locked || isLast}
+        onClick={() => onMove(1)}
+      >
+        <path d="M6 3l5 5-5 5" />
+      </IconButton>
+      <IconButton
+        label={`Delete ${column.title}`}
+        className="icon-button-danger"
+        disabled={locked}
+        onClick={onDelete}
+      >
+        <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.5 9.5h7L12 4" />
+      </IconButton>
     </div>
   )
 }
 
-interface EditColumnFormProps {
-  column: Column
-  locked: boolean
-  onEdit: (title: string, description: string) => void
+interface IconButtonProps {
+  /** Accessible name and tooltip. */
+  label: string
+  className?: string
+  disabled: boolean
+  onClick: () => void
+  /** The shapes of the icon, drawn as strokes on a 16 by 16 grid. */
+  children: ReactNode
 }
 
-/** Sends a trimmed title and description that differ from the current ones. */
-function EditColumnForm({ column, locked, onEdit }: EditColumnFormProps) {
-  const [title, setTitle] = useState(column.title)
-  const [description, setDescription] = useState(column.description)
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    const trimmedTitle = title.trim()
-    const trimmedDescription = description.trim()
-    const unchanged =
-      trimmedTitle === column.title && trimmedDescription === column.description
-    if (!trimmedTitle || unchanged) return
-    onEdit(trimmedTitle, trimmedDescription)
-  }
-
+function IconButton({
+  label,
+  className,
+  disabled,
+  onClick,
+  children,
+}: IconButtonProps) {
   return (
-    <form className="edit-column" onSubmit={submit}>
-      <input
-        aria-label={`Title of ${column.title}`}
-        placeholder="Column title"
-        disabled={locked}
-        maxLength={limits.columnTitle}
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-      />
-      <input
-        aria-label={`Description of ${column.title}`}
-        placeholder="Description (optional)"
-        disabled={locked}
-        maxLength={limits.columnDescription}
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-      />
-      <button type="submit" disabled={locked}>
-        Save {column.title}
-      </button>
-    </form>
+    <button
+      type="button"
+      className={className ? `icon-button ${className}` : 'icon-button'}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {children}
+      </svg>
+    </button>
   )
 }

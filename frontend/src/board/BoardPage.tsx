@@ -1,10 +1,12 @@
-import { buildMarkdownExport } from '@retro-board/shared'
+import { buildMarkdownExport, limits, type Column } from '@retro-board/shared'
 import { useParams } from 'react-router'
 import { rejectionMessages } from '../rejectionMessages.ts'
+import { AddColumnForm } from './AddColumnForm.tsx'
 import { BoardNotFoundPage } from './BoardNotFoundPage.tsx'
 import { moveColumnId } from './columnOrder.ts'
 import { ColumnControls } from './ColumnControls.tsx'
 import { ColumnView } from './ColumnView.tsx'
+import { EditableText } from './EditableText.tsx'
 import { ActionPointsPanel } from './ActionPointsPanel.tsx'
 import { FacilitatorPanel } from './FacilitatorPanel.tsx'
 import { ParticipantsPanel } from './ParticipantsPanel.tsx'
@@ -40,7 +42,16 @@ export function BoardPage() {
   return (
     <main className="board-page">
       <header className="board-header">
-        <h1>{snapshot.title}</h1>
+        <EditableText
+          as="h1"
+          value={snapshot.title}
+          editLabel="Board title"
+          placeholder="Board title"
+          maxLength={limits.boardTitle}
+          required
+          editable={snapshot.isFacilitator && !snapshot.locked}
+          onSave={(title) => sendCommand({ type: 'renameBoard', title })}
+        />
         <ConnectionState connected={connected} />
       </header>
       {snapshot.locked && (
@@ -72,6 +83,12 @@ export function BoardPage() {
                   sendCommand({ type: 'deleteCard', cardId }),
               }}
               onPublish={(texts) => publishCards(column.id, texts)}
+              onEditTitle={(title) =>
+                sendCommand(buildEditColumnCommand(column, { title }))
+              }
+              onEditDescription={(description) =>
+                sendCommand(buildEditColumnCommand(column, { description }))
+              }
               facilitatorControls={
                 snapshot.isFacilitator && (
                   <ColumnControls
@@ -79,14 +96,6 @@ export function BoardPage() {
                     isFirst={index === 0}
                     isLast={index === snapshot.columns.length - 1}
                     locked={snapshot.locked}
-                    onEdit={(title, description) =>
-                      sendCommand({
-                        type: 'editColumn',
-                        columnId: column.id,
-                        title,
-                        description,
-                      })
-                    }
                     onMove={(offset) =>
                       sendCommand({
                         type: 'reorderColumns',
@@ -105,20 +114,21 @@ export function BoardPage() {
               }
             />
           ))}
+          {snapshot.isFacilitator && (
+            <AddColumnForm
+              locked={snapshot.locked}
+              onAdd={(title) =>
+                sendCommand({ type: 'addColumn', title, description: '' })
+              }
+            />
+          )}
         </div>
         <div className="side-panels">
           {snapshot.isFacilitator && (
             <FacilitatorPanel
               boardId={boardId}
-              title={snapshot.title}
               locked={snapshot.locked}
               onSetLocked={setLocked}
-              onRenameBoard={(title) =>
-                sendCommand({ type: 'renameBoard', title })
-              }
-              onAddColumn={(title, description) =>
-                sendCommand({ type: 'addColumn', title, description })
-              }
               buildMarkdown={() => buildMarkdownExport(snapshot, new Date())}
             />
           )}
@@ -157,6 +167,20 @@ export function BoardPage() {
       </div>
     </main>
   )
+}
+
+/** Builds the command that replaces the given fields of a column and keeps the others. */
+function buildEditColumnCommand(
+  column: Column,
+  changes: Partial<Pick<Column, 'title' | 'description'>>,
+) {
+  return {
+    type: 'editColumn' as const,
+    columnId: column.id,
+    title: column.title,
+    description: column.description,
+    ...changes,
+  }
 }
 
 /** Shows a dot and the connection state. Only the disconnected text is a live status. */

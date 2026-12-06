@@ -217,13 +217,35 @@ async function editAndDeleteCard(facilitator: Page, participant: Page) {
   await expect(cardsIn(participant, 'Stop')).toHaveCount(0)
 }
 
+/** Adds a column from the lane at the end of the board. */
+async function addColumn(facilitator: Page, title: string) {
+  await facilitator.getByRole('button', { name: 'Add column' }).click()
+  const field = facilitator.getByLabel('New column title')
+  await field.fill(title)
+  await field.press('Enter')
+  await expect(field).toHaveCount(0)
+}
+
+/** Replaces the text of a heading in place, and presses Enter. */
+async function renameColumnInPlace(
+  facilitator: Page,
+  oldTitle: string,
+  newTitle: string,
+) {
+  await facilitator
+    .getByRole('heading', { level: 2, name: oldTitle, exact: true })
+    .dblclick()
+  const field = facilitator.getByLabel(`Title of ${oldTitle}`)
+  await field.fill(newTitle)
+  await field.press('Enter')
+}
+
 /** Adds, moves, renames and deletes a column, and checks that a column with cards cannot be deleted. */
 async function manageColumns(facilitator: Page) {
   const headings = columnHeadingsOn(facilitator)
   const teamColumns = ['Happiness', 'Good', 'Bad', 'Start', 'Stop', 'Kudos']
 
-  await facilitator.getByLabel('New column title').fill('Ideas')
-  await facilitator.getByRole('button', { name: 'Add column' }).click()
+  await addColumn(facilitator, 'Ideas')
   await expect(headings).toHaveText([...teamColumns, 'Ideas'])
 
   await facilitator.getByRole('button', { name: 'Move Ideas left' }).click()
@@ -237,15 +259,36 @@ async function manageColumns(facilitator: Page) {
     'Kudos',
   ])
 
-  await facilitator.getByLabel('Title of Ideas').fill('Experiments')
-  await facilitator.getByRole('button', { name: 'Save Ideas' }).click()
+  await renameColumnInPlace(facilitator, 'Ideas', 'Experiments')
   await expect(headings.nth(5)).toHaveText('Experiments')
+
+  const experiments = facilitator.getByRole('region', { name: 'Experiments' })
+  await experiments.getByText('Add a description').dblclick()
+  const description = facilitator.getByLabel('Description of Experiments')
+  await description.fill('Things to try')
+  await description.press('Enter')
+  await expect(experiments.getByText('Things to try')).toBeVisible()
+
   await facilitator.getByRole('button', { name: 'Delete Experiments' }).click()
   await expect(headings).toHaveText(teamColumns)
 
   await facilitator.getByRole('button', { name: 'Delete Good' }).click()
   await expect(facilitator.getByRole('alert')).toContainText('still has cards')
   await expect(headings).toHaveText(teamColumns)
+}
+
+/** Double clicks the board title and a column title as a participant, and checks that no edit field opens. */
+async function checkParticipantCannotEditTitles(participant: Page) {
+  await participant
+    .getByRole('heading', { level: 1, name: 'Sprint 42' })
+    .dblclick()
+  await participant
+    .getByRole('heading', { level: 2, name: 'Good', exact: true })
+    .dblclick()
+
+  await expect(participant.getByLabel('Board title')).toHaveCount(0)
+  await expect(participant.getByLabel('Title of Good')).toHaveCount(0)
+  await expect(participant.getByText('Add a description')).toHaveCount(0)
 }
 
 /** Locks the board, and checks that the participant sees the lock and cannot publish. */
@@ -317,6 +360,7 @@ test('a team shares a board, publishes cards, locks the board and copies the res
   await publishFacilitatorCard(facilitator, participant)
   await editAndDeleteCard(facilitator, participant)
   await manageColumns(facilitator)
+  await checkParticipantCannotEditTitles(participant)
 
   await lockBoard(facilitator, participant)
   await checkCopiedMarkdown(facilitator, participant)
