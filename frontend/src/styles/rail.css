@@ -79,7 +79,8 @@
   height: 0.5rem;
   overflow: hidden;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--ink) 12%, var(--chalk));
+  background: var(--track);
+  box-shadow: var(--track-edge);
 }
 
 .timer-bar-fill {
@@ -188,6 +189,7 @@
 
 .action-point-actions .action-point-delete:hover:not(:disabled) {
   background: var(--pink);
+  color: var(--fill-ink);
 }
 
 .action-point-form {

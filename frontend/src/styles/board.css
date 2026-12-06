@@ -77,22 +77,22 @@
   gap: 0.75rem;
   min-width: 0;
   --tab-background: var(--blue);
-  --tab-text: var(--paper);
+  --tab-text: var(--on-primary);
 }
 
 .column:nth-child(4n + 2) {
   --tab-background: var(--pink);
-  --tab-text: var(--ink);
+  --tab-text: var(--fill-ink);
 }
 
 .column:nth-child(4n + 3) {
   --tab-background: var(--sun);
-  --tab-text: var(--ink);
+  --tab-text: var(--fill-ink);
 }
 
 .column:nth-child(4n) {
   --tab-background: var(--mint);
-  --tab-text: var(--ink);
+  --tab-text: var(--fill-ink);
 }
 
 .column-tab {

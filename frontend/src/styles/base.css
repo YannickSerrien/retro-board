@@ -62,7 +62,7 @@ button:disabled {
 }
 
 .button-primary {
-  color: var(--paper);
+  color: var(--on-primary);
   background: var(--blue);
   box-shadow: 0.1875rem 0.1875rem 0 var(--ink);
 }
