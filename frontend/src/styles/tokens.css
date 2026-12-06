@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --chalk: #f1f3f9;
   --paper: #ffffff;
@@ -25,17 +25,18 @@
   --radius-control: 0.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --chalk: #141829;
-    --paper: #1e2338;
-    --ink: #e8eaf6;
-    --ink-soft: #a3a9c8;
-    /* Passes 4.5:1 with white text and 3:1 for the focus ring on --paper. */
-    --blue: #4d5ff3;
-    /* Keeps the blue timer bar at 3:1 against the track. */
-    --track: #171c2e;
-    /* The track is close to --chalk, so an inset edge (3:1 on --chalk) shows the empty part of the bar. */
-    --track-edge: inset 0 0 0 1px #677090;
-  }
+/* The attribute is set by the inline script in index.html and by useTheme. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --chalk: #141829;
+  --paper: #1e2338;
+  --ink: #e8eaf6;
+  --ink-soft: #a3a9c8;
+  /* Passes 4.5:1 with white text and 3:1 for the focus ring on --paper. */
+  --blue: #4d5ff3;
+  /* Keeps the blue timer bar at 3:1 against the track. */
+  --track: #171c2e;
+  /* The track is close to --chalk, so an inset edge (3:1 on --chalk) shows the empty part of the bar. */
+  --track-edge: inset 0 0 0 1px #677090;
 }

@@ -340,6 +340,27 @@ async function checkCopiedMarkdown(facilitator: Page, participant: Page) {
   expect(markdown).not.toContain('Too late')
 }
 
+/** Turns dark mode on, checks that a reload keeps it, and turns it off again. */
+async function checkThemeSwitch(page: Page) {
+  await page.goto('/')
+  const themeSwitch = page.getByRole('switch', { name: 'Dark mode' })
+  const root = page.locator('html')
+  await expect(themeSwitch).not.toBeChecked()
+  await expect(root).toHaveAttribute('data-theme', 'light')
+
+  await themeSwitch.click()
+  await expect(themeSwitch).toBeChecked()
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+
+  await page.reload()
+  await expect(themeSwitch).toBeChecked()
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+
+  await themeSwitch.click()
+  await expect(themeSwitch).not.toBeChecked()
+  await expect(root).toHaveAttribute('data-theme', 'light')
+}
+
 test('a team shares a board, publishes cards, locks the board and copies the result', async ({
   browser,
 }) => {
@@ -348,6 +369,7 @@ test('a team shares a board, publishes cards, locks the board and copies the res
   })
   const participant = await openBrowserPage(browser)
 
+  await checkThemeSwitch(facilitator)
   const participantLink = await createTeamBoard(facilitator, 'Sprint 42')
   await joinBoard(participant, participantLink, 'Sprint 42')
   await joinAsCoFacilitator(
