@@ -40,6 +40,7 @@ export function ActionPointForm({
     <form className="action-point-form" onSubmit={submit}>
       <input
         aria-label="Action point description"
+        placeholder="What needs doing?"
         maxLength={limits.actionPointDescription}
         disabled={disabled}
         value={description}
@@ -47,6 +48,7 @@ export function ActionPointForm({
       />
       <input
         aria-label="Action point owner"
+        placeholder="Owner"
         list={suggestionsId}
         maxLength={limits.actionPointOwner}
         disabled={disabled}
@@ -58,7 +60,11 @@ export function ActionPointForm({
           <option key={name} value={name} />
         ))}
       </datalist>
-      <button type="submit" disabled={disabled}>
+      <button
+        type="submit"
+        className={initial ? undefined : 'button-primary'}
+        disabled={disabled}
+      >
         {submitLabel}
       </button>
       {onCancel && (

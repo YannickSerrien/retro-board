@@ -99,13 +99,24 @@ function ActionPointItem({
   return (
     <li>
       <p>{description}</p>
-      {owner && <p>Owner: {owner}</p>}
-      <button type="button" disabled={locked} onClick={() => setEditing(true)}>
-        Edit
-      </button>
-      <button type="button" disabled={locked} onClick={() => onDelete(id)}>
-        Delete
-      </button>
+      {owner && <p className="action-point-owner">Owner: {owner}</p>}
+      <div className="action-point-actions">
+        <button
+          type="button"
+          disabled={locked}
+          onClick={() => setEditing(true)}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          className="action-point-delete"
+          disabled={locked}
+          onClick={() => onDelete(id)}
+        >
+          Delete
+        </button>
+      </div>
     </li>
   )
 }

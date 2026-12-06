@@ -24,7 +24,9 @@ export function ParticipantsPanel({
         {sortByDisplayName(participants).map((participant) => (
           <li key={participant.id}>
             {participant.displayName}
-            {participant.id === selfParticipantId && ' (you)'}
+            {participant.id === selfParticipantId && (
+              <span className="participant-you"> (you)</span>
+            )}
           </li>
         ))}
       </ul>
@@ -65,6 +67,7 @@ function RenameForm({ currentName, onRename }: RenameFormProps) {
     <form className="rename-self" onSubmit={submit}>
       <input
         aria-label="Your name"
+        placeholder="Your name"
         maxLength={limits.displayName}
         value={name}
         onChange={(event) => setName(event.target.value)}
