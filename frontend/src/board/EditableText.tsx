@@ -28,7 +28,7 @@ interface EditableTextProps {
 }
 
 /**
- * Shows a text that an editable viewer changes in place. A double click, or Enter or F2 on the focused text, opens a field.
+ * Shows a text that an editable viewer changes in place. A double click, a click on the pencil button, or Enter or F2 on the focused text, opens a field.
  * Enter or leaving the field saves. Escape cancels. A viewer who cannot edit sees the element and nothing else.
  */
 export function EditableText({
@@ -129,15 +129,27 @@ export function EditableText({
       >
         {value === '' ? emptyHint : value}
       </Display>
-      <PencilIcon />
+      <button
+        type="button"
+        className="icon-button editable-pencil"
+        aria-label={buildEditButtonLabel(editLabel)}
+        title={buildEditButtonLabel(editLabel)}
+        onClick={startEditing}
+      >
+        <PencilIcon />
+      </button>
     </div>
   )
+}
+
+/** Puts "Edit" before the name of the edit field, so that "Title of Good" becomes "Edit title of Good". */
+function buildEditButtonLabel(editLabel: string): string {
+  return `Edit ${editLabel.charAt(0).toLowerCase()}${editLabel.slice(1)}`
 }
 
 function PencilIcon() {
   return (
     <svg
-      className="editable-pencil"
       viewBox="0 0 16 16"
       width="14"
       height="14"

@@ -7,6 +7,7 @@
 
 .board-header h1 {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .connection {
@@ -102,6 +103,7 @@
   padding: 0.25rem 0.75rem;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-control);
+  min-height: var(--touch-target);
   background: var(--tab-background);
   color: var(--tab-text);
 }
@@ -166,6 +168,12 @@
   transition: opacity 120ms;
 }
 
+.editable .editable-pencil {
+  width: max(1.25rem, var(--touch-target));
+  height: max(1.25rem, var(--touch-target));
+  color: inherit;
+}
+
 .editable:hover .editable-pencil,
 .editable:focus-within .editable-pencil {
   opacity: 1;
@@ -211,8 +219,8 @@
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: max(1.75rem, var(--touch-target));
+  height: max(1.75rem, var(--touch-target));
   padding: 0;
   border-color: transparent;
   background: transparent;
@@ -244,8 +252,8 @@
 }
 
 .add-column-button {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: max(2.5rem, var(--touch-target));
+  height: max(2.5rem, var(--touch-target));
   padding: 0;
   border-style: dashed;
   border-color: var(--ink-soft);
@@ -326,4 +334,32 @@
 
 .drafts .banner {
   margin: 0;
+}
+
+@media (width < 60rem) {
+  .board-page {
+    padding: 1rem;
+  }
+
+  .board-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Each lane is 85 percent of the scroller, so a part of the next lane shows. Lanes keep their own height, so a short lane has no gap above its drafts. */
+  .board-body .columns {
+    flex: none;
+    align-items: flex-start;
+    gap: 1rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .column {
+    flex: 0 0 min(85%, 26rem);
+    scroll-snap-align: start;
+  }
+
+  .add-column {
+    scroll-snap-align: end;
+  }
 }
