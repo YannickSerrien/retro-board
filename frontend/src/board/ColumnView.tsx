@@ -7,6 +7,8 @@ interface ColumnViewProps {
   boardId: string
   column: Column
   cards: Card[]
+  /** IDs of the cards that get the arrival motion. */
+  arrivedCardIds: ReadonlySet<string>
   locked: boolean
   isFacilitator: boolean
   cardActions: CardActions
@@ -19,6 +21,7 @@ export function ColumnView({
   boardId,
   column,
   cards,
+  arrivedCardIds,
   locked,
   isFacilitator,
   cardActions,
@@ -39,6 +42,7 @@ export function ColumnView({
           <CardView
             key={card.id}
             card={card}
+            arriving={arrivedCardIds.has(card.id)}
             locked={locked}
             isFacilitator={isFacilitator}
             actions={cardActions}
