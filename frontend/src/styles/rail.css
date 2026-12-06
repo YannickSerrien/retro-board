@@ -199,3 +199,10 @@
 .action-point-form button {
   align-self: flex-start;
 }
+
+@media (width < 60rem) {
+  .side-panels {
+    flex: none;
+    max-width: 28rem;
+  }
+}

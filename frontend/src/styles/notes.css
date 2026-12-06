@@ -137,8 +137,8 @@
 
 .card-colour {
   box-sizing: border-box;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: max(1.75rem, var(--touch-target));
+  height: max(1.75rem, var(--touch-target));
   padding: 0;
   border-radius: 50%;
 }
@@ -177,6 +177,9 @@
 }
 
 .emoji-suggestions li {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
   padding: 0.25rem 0.75rem;
   cursor: pointer;
 }

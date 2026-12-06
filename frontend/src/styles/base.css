@@ -103,6 +103,34 @@ input[type='radio'] {
   outline-offset: 2px;
 }
 
+:root {
+  --touch-target: 0rem;
+}
+
+/* Other files size a control with max(<size>, var(--touch-target)), so this query is the only place that decides which screens get large targets. */
+@media (pointer: coarse), (width < 60rem) {
+  :root {
+    --touch-target: 2.75rem;
+  }
+
+  button,
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  a {
+    min-height: var(--touch-target);
+  }
+
+  input:not([type='checkbox'], [type='radio']),
+  select {
+    box-sizing: border-box;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
