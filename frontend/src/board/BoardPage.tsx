@@ -24,7 +24,9 @@ export function BoardPage() {
     setLocked,
   } = useBoard(boardId)
   const rejectionAlert = rejection && (
-    <p role="alert">{rejectionMessages[rejection]}</p>
+    <p role="alert" className="banner">
+      {rejectionMessages[rejection]}
+    </p>
   )
 
   if (rejection === 'unknownBoard') return <BoardNotFoundPage />
@@ -35,14 +37,12 @@ export function BoardPage() {
 
   return (
     <main className="board-page">
-      <h1>{snapshot.title}</h1>
-      {!connected && (
-        <p role="status" className="connection-indicator">
-          Disconnected. Trying to reconnect…
-        </p>
-      )}
+      <header className="board-header">
+        <h1>{snapshot.title}</h1>
+        <ConnectionState connected={connected} />
+      </header>
       {snapshot.locked && (
-        <p role="status" className="lock-indicator">
+        <p role="status" className="banner">
           This board is locked. Nothing can be changed until the facilitator
           unlocks it.
         </p>
@@ -153,5 +153,15 @@ export function BoardPage() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** Shows a dot and the connection state. Only the disconnected text is a live status. */
+function ConnectionState({ connected }: { connected: boolean }) {
+  if (connected) return <p className="connection connection-on">Connected</p>
+  return (
+    <p role="status" className="connection connection-off">
+      Disconnected. Trying to reconnect…
+    </p>
   )
 }

@@ -77,6 +77,7 @@ function EditColumnForm({ column, locked, onEdit }: EditColumnFormProps) {
     <form className="edit-column" onSubmit={submit}>
       <input
         aria-label={`Title of ${column.title}`}
+        placeholder="Column title"
         disabled={locked}
         maxLength={limits.columnTitle}
         value={title}
@@ -84,6 +85,7 @@ function EditColumnForm({ column, locked, onEdit }: EditColumnFormProps) {
       />
       <input
         aria-label={`Description of ${column.title}`}
+        placeholder="Description (optional)"
         disabled={locked}
         maxLength={limits.columnDescription}
         value={description}

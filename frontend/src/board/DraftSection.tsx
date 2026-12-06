@@ -1,5 +1,5 @@
 import { limits } from '@retro-board/shared'
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { rejectionMessages } from '../rejectionMessages.ts'
 import { readDrafts, saveDrafts } from './draftStorage.ts'
 import { EmojiInput } from './EmojiInput.tsx'
@@ -22,6 +22,7 @@ export function DraftSection({
   publishDisabled,
   onPublish,
 }: DraftSectionProps) {
+  const hintId = useId()
   const [drafts, setDrafts] = useState(() => readDrafts(boardId, columnId))
   const [text, setText] = useState('')
   const [tooLong, setTooLong] = useState(false)
@@ -61,12 +62,20 @@ export function DraftSection({
       <form onSubmit={saveDraft}>
         <EmojiInput
           aria-label={`New draft in ${columnTitle}`}
-          placeholder="Write a private draft"
+          aria-describedby={hintId}
+          placeholder="Write a draft"
           value={text}
           onChange={setText}
         />
       </form>
-      {tooLong && <p role="alert">{rejectionMessages.textTooLong}</p>}
+      <p id={hintId} className="draft-hint">
+        Private until you publish it. Press Enter to save.
+      </p>
+      {tooLong && (
+        <p role="alert" className="banner">
+          {rejectionMessages.textTooLong}
+        </p>
+      )}
       <div role="group" aria-label={`Your drafts in ${columnTitle}`}>
         {drafts.map((draft, index) => (
           <div key={index} className="draft">

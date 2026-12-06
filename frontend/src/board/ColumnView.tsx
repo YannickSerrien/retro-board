@@ -29,7 +29,10 @@ export function ColumnView({
 
   return (
     <section className="column" aria-labelledby={headingId}>
-      <h2 id={headingId}>{column.title}</h2>
+      <div className="column-tab">
+        <h2 id={headingId}>{column.title}</h2>
+        <span className="column-count">{cards.length}</span>
+      </div>
       {column.description && (
         <p className="column-description">{column.description}</p>
       )}
@@ -45,6 +48,9 @@ export function ColumnView({
           />
         ))}
       </ul>
+      {cards.length === 0 && (
+        <p className="column-empty">Nothing here yet. Add the first card.</p>
+      )}
       <DraftSection
         boardId={boardId}
         columnId={column.id}
