@@ -1,6 +1,6 @@
 # Retrospective Board
 
-A retrospective board for the team. Participants write cards in columns. Every change appears for everyone on the board without a page refresh. The full specification is in `.scratch/retro-board/spec.md`.
+A retrospective board for the team. Participants write cards in columns. Every change appears for everyone on the board without a page refresh.
 
 ## Requirements
 
@@ -74,15 +74,16 @@ Set `DYNAMODB_ENDPOINT` when the container is not on `http://localhost:8000`. Ea
 
 ## Deploy
 
-The stack runs in one AWS account (eu-west-1) and is reachable only from the allowed IP addresses. The scripts always use the `my-aws-profile` AWS profile and ignore the `AWS_PROFILE` variable, so a shell that points at another account cannot deploy there by accident.
+The stack runs in one AWS account (eu-west-1) and is reachable only from the allowed IP addresses. The deployment settings live in `infra/deploy.env`, which git ignores. The scripts use the AWS profile from that file and ignore the `AWS_PROFILE` variable of the shell, so a shell that points at another account cannot deploy there by accident.
 
 1. Install Terraform 1.17.1 from https://developer.hashicorp.com/terraform/install, or with `tfenv install 1.17.1`. The version is pinned in `infra/terraform/versions.tf`.
-2. Install AWS CLI v2 and log in: `aws sso login --profile my-aws-profile`. The profile must exist in your AWS configuration.
-3. Create the state bucket once per account: `npm run infra:bootstrap`. The command is safe to repeat.
-4. Deploy: `npm run deploy`. The command builds the frontend and the Lambda bundle, runs `terraform apply` (it asks for confirmation), uploads the frontend with `index.html` marked no-cache and invalidates the index page.
-5. Check the deployed stack from an allowed address: `npm run smoke`. The check confirms that the site returns 200, that a board can be created and joined through CloudFront, and that API Gateway rejects a direct connection without the secret header.
+2. Install AWS CLI v2 and log in with the profile of the target account, for example `aws sso login --profile <profile>`. The profile must exist in your AWS configuration.
+3. Copy `infra/deploy.env.example` to `infra/deploy.env`. Set the AWS profile, the owner tag and the allowed IP addresses.
+4. Create the state bucket once per account: `npm run infra:bootstrap`. The bucket is named `retro-board-tfstate-<account ID>`. The command is safe to repeat.
+5. Deploy: `npm run deploy`. The command builds the frontend and the Lambda bundle, runs `terraform apply` (it asks for confirmation), uploads the frontend with `index.html` marked no-cache and invalidates the index page.
+6. Check the deployed stack from an allowed address: `npm run smoke`. The check confirms that the site returns 200, that a board can be created and joined through CloudFront, and that API Gateway rejects a direct connection without the secret header.
 
-To change the allowed addresses, set the `allowed_ip_addresses` variable in `infra/terraform/variables.tf` and deploy again.
+To change the allowed addresses, edit `TF_VAR_allowed_ip_addresses` in `infra/deploy.env` and deploy again.
 
 ## Adding a command or an event
 

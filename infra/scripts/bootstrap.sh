@@ -2,9 +2,8 @@
 # Creates the Terraform state bucket. Run once per account. Running it again is safe.
 set -euo pipefail
 
-export AWS_PROFILE=my-aws-profile
-export AWS_REGION=eu-west-1
-bucket=retro-board-tfstate-123456789012
+source "$(dirname "$0")/load-config.sh"
+bucket="$state_bucket"
 
 if aws s3api head-bucket --bucket "$bucket" 2>/dev/null; then
   echo "Bucket $bucket exists. Re-applying its settings."
@@ -23,6 +22,6 @@ aws s3api put-public-access-block --bucket "$bucket" \
   --public-access-block-configuration \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 aws s3api put-bucket-tagging --bucket "$bucket" \
-  --tagging 'TagSet=[{Key=project,Value=retro-board},{Key=owner,Value=owner@example.com}]'
+  --tagging "TagSet=[{Key=project,Value=retro-board},{Key=owner,Value=$TF_VAR_owner}]"
 
 echo "State bucket $bucket is ready."

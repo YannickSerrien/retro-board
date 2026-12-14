@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { parseEnv } from 'node:util'
 import {
   encodeCommand,
   ServerMessageDecoder,
@@ -10,6 +12,9 @@ import {
 
 const terraformDirectory = fileURLToPath(
   new URL('../terraform', import.meta.url),
+)
+const deployConfigFile = fileURLToPath(
+  new URL('../deploy.env', import.meta.url),
 )
 const timeoutMs = 10_000
 
@@ -35,7 +40,7 @@ function readTargets(): Targets {
     cwd: terraformDirectory,
     env: {
       ...process.env,
-      AWS_PROFILE: 'my-aws-profile',
+      AWS_PROFILE: readAwsProfile(),
     },
   })
   const outputs = JSON.parse(output.toString()) as Record<
@@ -46,6 +51,13 @@ function readTargets(): Targets {
     siteUrl: outputOf(outputs, 'site_url'),
     directWebSocketUrl: outputOf(outputs, 'direct_websocket_url'),
   }
+}
+
+/** Reads the AWS profile from infra/deploy.env, so the check uses the same account as the deploy. */
+function readAwsProfile(): string {
+  const profile = parseEnv(readFileSync(deployConfigFile, 'utf8')).AWS_PROFILE
+  if (!profile) throw new Error(`AWS_PROFILE is not set in ${deployConfigFile}`)
+  return profile
 }
 
 function outputOf(

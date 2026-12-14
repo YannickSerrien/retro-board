@@ -16,8 +16,8 @@ terraform {
     }
   }
 
+  # The bucket is passed to terraform init, because its name contains the account ID.
   backend "s3" {
-    bucket       = "retro-board-tfstate-123456789012"
     key          = "retro-board/terraform.tfstate"
     region       = "eu-west-1"
     encrypt      = true
@@ -28,7 +28,7 @@ terraform {
 locals {
   default_tags = {
     project = "retro-board"
-    owner   = "owner@example.com"
+    owner   = var.owner
   }
 }
 

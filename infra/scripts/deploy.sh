@@ -2,8 +2,7 @@
 # Builds everything, applies Terraform, uploads the frontend and invalidates the index page.
 set -euo pipefail
 
-export AWS_PROFILE=my-aws-profile
-export AWS_REGION=eu-west-1
+source "$(dirname "$0")/load-config.sh"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 terraform_dir="$root/infra/terraform"
 
@@ -11,7 +10,7 @@ cd "$root"
 npm run build
 npm run build:lambda --workspace backend
 
-terraform -chdir="$terraform_dir" init
+terraform -chdir="$terraform_dir" init -backend-config="bucket=$state_bucket"
 terraform -chdir="$terraform_dir" apply
 
 bucket="$(terraform -chdir="$terraform_dir" output -raw frontend_bucket)"
