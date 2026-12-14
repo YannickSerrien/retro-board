@@ -1,0 +1,12 @@
+name: Install
+description: Sets up the Node version from .nvmrc and installs the npm dependencies. Run after actions/checkout.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci
+      shell: bash
